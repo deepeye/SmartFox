@@ -34,42 +34,6 @@ vi.mock('@/service/console', async (importOriginal) => {
   }
 })
 let mockTrialModels: string[] | undefined = ['langgenius/openai/openai']
-const mockFetchManifestFromMarketPlace = vi.fn(async (_uniqueIdentifier: string) => ({
-  data: {
-    plugin: {
-      name: 'registry-openai',
-      org: 'marketplace-cache',
-      icon: '',
-      label: { en_US: 'OpenAI' },
-      category: 'model' as const,
-      version: '1.0.0',
-      latest_version: '1.0.0',
-      brief: {},
-      introduction: '',
-      verified: true,
-      install_count: 0,
-      badges: [],
-      verification: { authorized_category: 'langgenius' as const },
-      from: 'package' as const,
-    },
-  },
-}))
-const mockFetchPluginInfoFromMarketPlace = vi.fn(async (_params: Record<string, string>) => ({
-  data: {
-    plugin: {
-      category: 'model' as const,
-      latest_package_identifier: 'openai@1.0.0',
-      latest_version: '1.0.0',
-    },
-  },
-}))
-
-vi.mock('@/service/plugins', () => ({
-  fetchManifestFromMarketPlace: (uniqueIdentifier: string) =>
-    mockFetchManifestFromMarketPlace(uniqueIdentifier),
-  fetchPluginInfoFromMarketPlace: (params: Record<string, string>) =>
-    mockFetchPluginInfoFromMarketPlace(params),
-}))
 
 const renderQuotaPanel = (ui: ReactElement) => {
   const queryClient = createConsoleQueryClient()
@@ -81,48 +45,11 @@ const renderQuotaPanel = (ui: ReactElement) => {
   return renderWithConsoleQuery(ui, { queryClient, trialModels: mockTrialModels ?? [] })
 }
 
-vi.mock(
-  '@/app/components/plugins/install-plugin/hooks/use-workspace-plugin-install-permission',
-  () => ({
-    default: () => ({
-      canInstallPlugin: true,
-      canUpdatePlugin: true,
-      currentDifyVersion: '1.0.0',
-    }),
-  }),
-)
-
 vi.mock('@/hooks/use-timestamp', () => ({
   default: () => ({
     formatTime: () => 'Dec 31',
     formatMonthDay: () => 'Dec 31',
   }),
-}))
-
-vi.mock('@/app/components/plugins/install-plugin/install-from-marketplace', () => ({
-  default: ({
-    manifest,
-    uniqueIdentifier,
-    onClose,
-  }: {
-    manifest: { from: string; icon: string; name: string; org: string }
-    uniqueIdentifier: string
-    onClose: () => void
-  }) => (
-    <div
-      data-icon={manifest.icon}
-      data-from={manifest.from}
-      data-name={manifest.name}
-      data-org={manifest.org}
-      data-unique-identifier={uniqueIdentifier}
-      data-testid="install-modal"
-    >
-      <span>install modal</span>
-      <button type="button" onClick={onClose}>
-        close install
-      </button>
-    </div>
-  ),
 }))
 
 describe('QuotaPanel', () => {
@@ -139,17 +66,6 @@ describe('QuotaPanel', () => {
     credits = createCredits()
     getCredits.mockReset().mockImplementation(() => new Promise(() => {}))
     mockTrialModels = ['langgenius/openai/openai']
-    mockFetchManifestFromMarketPlace.mockClear()
-    mockFetchPluginInfoFromMarketPlace.mockReset()
-    mockFetchPluginInfoFromMarketPlace.mockResolvedValue({
-      data: {
-        plugin: {
-          category: 'model',
-          latest_package_identifier: 'openai@1.0.0',
-          latest_version: '1.0.0',
-        },
-      },
-    })
   })
 
   it('should render loading state', () => {
@@ -221,75 +137,6 @@ describe('QuotaPanel', () => {
     expect(screen.queryByText('999')).not.toBeInTheDocument()
     expect(screen.queryByText('-1')).not.toBeInTheDocument()
     expect(screen.queryByText(/modelProvider\.used/)).not.toBeInTheDocument()
-  })
-
-  it('should open install modal when clicking an unsupported trial provider', async () => {
-    const user = userEvent.setup()
-    renderQuotaPanel(<QuotaPanel providers={[]} />)
-
-    await user.click(screen.getByRole('button', { name: /modelNotSupported/ }))
-
-    await waitFor(() => expect(screen.getByText('install modal')).toBeInTheDocument())
-    expect(mockFetchManifestFromMarketPlace).toHaveBeenCalledWith('openai@1.0.0')
-    expect(mockFetchPluginInfoFromMarketPlace).toHaveBeenCalledWith({
-      org: 'langgenius',
-      name: 'openai',
-    })
-    expect(screen.getByTestId('install-modal')).toHaveAttribute(
-      'data-unique-identifier',
-      'openai@1.0.0',
-    )
-    expect(screen.getByTestId('install-modal')).toHaveAttribute('data-icon', 'marketplace')
-    expect(screen.getByTestId('install-modal')).toHaveAttribute('data-from', 'marketplace')
-    expect(screen.getByTestId('install-modal')).toHaveAttribute('data-org', 'langgenius')
-    expect(screen.getByTestId('install-modal')).toHaveAttribute('data-name', 'openai')
-  })
-
-  it('should prevent duplicate marketplace requests while a provider is loading', async () => {
-    const user = userEvent.setup()
-    mockFetchPluginInfoFromMarketPlace.mockImplementation(() => new Promise(() => {}))
-    renderQuotaPanel(<QuotaPanel providers={[]} />)
-    const providerButton = screen.getByLabelText(/modelNotSupported/)
-
-    await user.click(providerButton)
-    await user.click(providerButton)
-
-    await waitFor(() => {
-      expect(mockFetchPluginInfoFromMarketPlace).toHaveBeenCalledTimes(1)
-    })
-    expect(providerButton).toHaveAttribute('aria-busy', 'true')
-    expect(providerButton).toHaveAttribute('aria-disabled', 'true')
-  })
-
-  it('should allow retrying marketplace installation after a request failure', async () => {
-    const user = userEvent.setup()
-    mockFetchPluginInfoFromMarketPlace.mockRejectedValueOnce(new Error('Marketplace unavailable'))
-    renderQuotaPanel(<QuotaPanel providers={[]} />)
-    const providerButton = screen.getByLabelText(/modelNotSupported/)
-
-    await user.click(providerButton)
-
-    await waitFor(() => expect(providerButton).toHaveAttribute('aria-busy', 'false'))
-    expect(screen.queryByText('install modal')).not.toBeInTheDocument()
-
-    await user.click(providerButton)
-
-    await waitFor(() => expect(screen.getByText('install modal')).toBeInTheDocument())
-    expect(mockFetchPluginInfoFromMarketPlace).toHaveBeenCalledTimes(2)
-  })
-
-  it('should close install modal when provider becomes installed', async () => {
-    const user = userEvent.setup()
-    const { rerender } = renderQuotaPanel(<QuotaPanel providers={[]} />)
-
-    await user.click(screen.getByRole('button', { name: /modelNotSupported/ }))
-    await waitFor(() => expect(screen.getByText('install modal')).toBeInTheDocument())
-
-    rerender(<QuotaPanel providers={mockProviders} />)
-
-    await waitFor(() => {
-      expect(screen.queryByText('install modal')).not.toBeInTheDocument()
-    })
   })
 
   it('should tolerate missing trial model configuration', () => {

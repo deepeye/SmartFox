@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Adăugat",
   "nodes.humanInput.deliveryMethod.contactTip1": "Lipsește o metodă de livrare de care aveți nevoie?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Spuneți-ne la <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Toți membrii ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Conținut",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Corpul trebuie să conțină {{field}}",

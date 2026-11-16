@@ -2,7 +2,6 @@
 
 import type { AutocompleteChangeEventDetails } from '@langgenius/dify-ui/autocomplete'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
-import type { Plugin } from '../plugins/types'
 import type { ActionItem, SearchResult } from './actions/types'
 import type { GotoAnythingOption, ScopeSelection, SearchScope } from './command-options'
 import type { EmptyStateProps } from './components/empty-state'
@@ -31,7 +30,6 @@ import { selectWorkflowNode } from '@/app/components/workflow/utils/node-navigat
 import { useGetLanguage } from '@/context/i18n'
 import { isCurrentWorkspaceDatasetOperatorAtom } from '@/context/workspace-state'
 import { isAgentV2Enabled } from '@/features/agent-v2/feature-flag'
-import { useMarketplace, useMarketplacePluginSearch } from '@/features/marketplace/client'
 import { usePathname, useRouter } from '@/next/navigation'
 import { consoleQuery } from '@/service/console'
 import { createActions, getActionSearchTerm, matchAction } from './actions'
@@ -41,7 +39,6 @@ import { slashCommandRegistry } from './actions/commands/catalog'
 import { createSlashAction } from './actions/commands/slash'
 import { useCommandContext } from './actions/commands/use-command-context'
 import { knowledgeSearchQueryOptions } from './actions/knowledge'
-import { parsePluginSearchResults } from './actions/plugin'
 import { skillSearchQueryOptions } from './actions/skill'
 import { isCommandOption, useCommandOptions } from './command-options'
 import { ContextToken } from './components/context-token'
@@ -58,7 +55,6 @@ const ragPipelinePathPattern = /^\/datasets\/[^/]+\/pipeline$/
 
 const groupLabelKeys = {
   app: 'gotoAnything.groups.apps',
-  plugin: 'gotoAnything.groups.plugins',
   knowledge: 'gotoAnything.groups.knowledgeBases',
   'workflow-node': 'gotoAnything.groups.workflowNodes',
   command: 'gotoAnything.groups.commands',
@@ -176,10 +172,9 @@ type SearchSessionProps = {
   surface: Surface
   inputRef: RefObject<HTMLInputElement | null>
   onClose: () => void
-  onInstallPlugin: (plugin: Plugin) => void
 }
 
-export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: SearchSessionProps) {
+export function SearchSession({ surface, inputRef, onClose }: SearchSessionProps) {
   const { t } = useTranslation(['app', 'common', 'skill', 'modelProvider', 'agentRoster'])
   const pathname = usePathname()
   const router = useRouter()
@@ -192,7 +187,6 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
   )
   const agentsAvailable = isAgentV2Enabled()
   const skillsAvailable = enableSkill === true && !isCurrentWorkspaceDatasetOperator
-  const pluginsAvailable = useMarketplace() !== null
   const isWorkflowPage =
     appWorkflowPathPattern.test(pathname) || sharedWorkflowPathPattern.test(pathname)
   const isRagPipelinePage = ragPipelinePathPattern.test(pathname)
@@ -206,17 +200,9 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
     () =>
       createActions(createSlashAction(commandContext), isWorkflowPage, isRagPipelinePage, {
         agents: agentsAvailable,
-        plugins: pluginsAvailable,
         skills: skillsAvailable,
       }),
-    [
-      agentsAvailable,
-      commandContext,
-      isWorkflowPage,
-      isRagPipelinePage,
-      pluginsAvailable,
-      skillsAvailable,
-    ],
+    [agentsAvailable, commandContext, isWorkflowPage, isRagPipelinePage, skillsAvailable],
   )
   const scopeAction = Object.values(actions).find((action) => action.key === scope)
   const activeScope = scopeAction ? scope : 'all'
@@ -246,10 +232,6 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
     remoteSearchEnabled && (!debouncedAction || debouncedAction.key === '@app')
   const knowledgeSearchEnabled =
     remoteSearchEnabled && (!debouncedAction || debouncedAction.key === '@knowledge')
-  const pluginSearchEnabled =
-    remoteSearchEnabled &&
-    pluginsAvailable &&
-    (!debouncedAction || debouncedAction.key === '@plugin')
   const skillSearchEnabled =
     remoteSearchEnabled && skillsAvailable && (!debouncedAction || debouncedAction.key === '@skill')
   const agentSearchEnabled =
@@ -268,10 +250,6 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
       placeholderData: keepPreviousData,
     }),
   )
-  const pluginSearchQuery = useMarketplacePluginSearch(debouncedSearchTerm, {
-    enabled: pluginSearchEnabled,
-    select: (plugins) => parsePluginSearchResults(plugins, defaultLocale),
-  })
   const skillSearchQuery = useQuery(
     skillSearchQueryOptions(debouncedSearchTerm, {
       enabled: skillSearchEnabled,
@@ -325,7 +303,6 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
   const debouncedRemoteQueries = [
     appSearchEnabled ? appSearchQuery : undefined,
     knowledgeSearchEnabled ? knowledgeSearchQuery : undefined,
-    pluginSearchEnabled ? pluginSearchQuery : undefined,
     skillSearchEnabled ? skillSearchQuery : undefined,
     agentSearchEnabled ? agentSearchQuery : undefined,
   ].filter((query) => query !== undefined)
@@ -451,9 +428,6 @@ export function SearchSession({ surface, inputRef, onClose, onInstallPlugin }: S
     switch (result.type) {
       case 'command':
         actions.slash.action?.(result)
-        break
-      case 'plugin':
-        onInstallPlugin(result.data)
         break
       case 'workflow-node':
         if (result.metadata?.nodeId) selectWorkflowNode(result.metadata.nodeId, true)

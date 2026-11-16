@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Quy trình làm việc như công cụ",
-  "mainNav.help.creatorCenter": "Trung tâm nhà sáng tạo",
-  "mainNav.help.docs": "Tài liệu",
   "mainNav.help.learnDify": "Tìm hiểu Dify",
   "mainNav.help.openMenu": "Mở menu trợ giúp",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Chi tiết ứng dụng",
   "menus.apps": "Studio",
   "menus.datasets": "Kiến thức",
-  "menus.exploreMarketplace": "Khám phá Marketplace",
   "menus.plugins": "Tích hợp",
   "menus.status": "beta",
   "menus.tools": "Công cụ",

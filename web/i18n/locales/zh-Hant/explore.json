@@ -7,7 +7,6 @@
   "apps.description": "來自社群和 Dify 團隊的即用範本。",
   "apps.resultNum": "{{num}} 個結果",
   "apps.title": "範本",
-  "apps.viewMore": "查看更多",
   "banner.carouselLabel": "精選內容",
   "banner.greeting": "歡迎回來，{{name}} 👋",
   "banner.startRotation": "開始投影片輪播",

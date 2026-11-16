@@ -18,7 +18,6 @@ import { FileTreeIcon } from '@langgenius/dify-ui/file-tree'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { parseToolProviderType } from '@/app/components/tools/provider-type'
 import { CollectionType } from '@/app/components/tools/types'
 import { selectToolsWithProvider } from '@/app/components/tools/utils/query-select'
@@ -27,7 +26,6 @@ import { ToolType } from '@/app/components/workflow/block-selector/types'
 import { BlockEnum } from '@/app/components/workflow/types'
 import { useGetLanguage } from '@/context/i18n'
 import { ENABLE_AGENT_CLI_TOOLS } from '@/features/agent-v2/agent-detail/configure/feature-flags'
-import { useMarketplace } from '@/features/marketplace/client'
 import { consoleQuery } from '@/service/console'
 import { getProviderReference, matchesProviderReference } from '@/utils/provider-reference'
 import { useAgentPromptToolIconResolver } from './hooks'
@@ -164,7 +162,7 @@ export function AgentPromptSlashMenu({
               type="button"
               {...agentPromptSlashMenuItemProps}
               data-agent-prompt-menu-category={category.key}
-              className="flex h-6 w-full items-center gap-1 rounded-md pr-2 pl-3 text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+              className="flex h-6 w-full items-center gap-1 rounded-md ps-3 pe-2 text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
               onClick={() => onOpenCategory(category.key)}
             >
               <span
@@ -192,7 +190,7 @@ export function AgentPromptSlashMenu({
           type="button"
           {...agentPromptSlashMenuItemProps}
           data-agent-prompt-menu-back=""
-          className="flex h-6 w-full items-center gap-1 rounded-md pr-2 pl-3 text-left text-text-tertiary hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+          className="flex h-6 w-full items-center gap-1 rounded-md ps-3 pe-2 text-start text-text-tertiary hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
           onClick={onBack}
         >
           <span aria-hidden className="i-ri-arrow-left-line size-4 shrink-0" />
@@ -255,7 +253,7 @@ export function AgentPromptSlashMenu({
             <button
               type="button"
               {...agentPromptSlashMenuItemProps}
-              className="flex h-6 w-full items-center gap-1 rounded-md pr-2 pl-3 text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+              className="flex h-6 w-full items-center gap-1 rounded-md ps-3 pe-2 text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
               onClick={() => handleAddFromFooter()}
             >
               <span aria-hidden className="i-ri-add-line size-4 shrink-0 text-text-secondary" />
@@ -285,7 +283,7 @@ function AgentPromptSkillAddButton({
     <button
       type="button"
       {...agentPromptSlashMenuItemProps}
-      className="flex h-6 w-full items-center gap-1 rounded-md pr-2 pl-3 text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+      className="flex h-6 w-full items-center gap-1 rounded-md ps-3 pe-2 text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
       onClick={onClick}
     >
       <span aria-hidden className={`${icon} size-4 shrink-0 text-text-secondary`} />
@@ -665,7 +663,7 @@ function AgentPromptProviderToolRow({
       <button
         type="button"
         {...agentPromptSlashMenuItemProps}
-        className="flex min-w-0 flex-1 items-center gap-1.5 rounded-l-md py-1 pr-1 pl-2 text-left group-hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+        className="flex min-w-0 flex-1 items-center gap-1.5 rounded-s-md py-1 ps-2 pe-1 text-start group-hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
         onClick={onClick}
       >
         <AgentPromptProviderIcon provider={provider} getProviderIcon={getProviderIcon} />
@@ -674,7 +672,7 @@ function AgentPromptProviderToolRow({
             {providerLabel}
           </span>
           {selectedToolsCount > 0 && selectedToolsCount < provider.tools.length && (
-            <span className="ml-1.5 shrink-0 rounded-[5px] border border-divider-deep bg-components-badge-bg-dimm px-1 py-0.5 system-2xs-medium-uppercase text-text-tertiary">
+            <span className="ms-1.5 shrink-0 rounded-[5px] border border-divider-deep bg-components-badge-bg-dimm px-1 py-0.5 system-2xs-medium-uppercase text-text-tertiary">
               {selectedToolsCount}
             </span>
           )}
@@ -686,7 +684,7 @@ function AgentPromptProviderToolRow({
         {...agentPromptSlashMenuItemProps}
         aria-label={providerLabel}
         aria-expanded={isExpanded}
-        className="flex size-7 shrink-0 items-center justify-center rounded-r-md text-text-tertiary group-hover:bg-state-base-hover hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+        className="flex size-7 shrink-0 items-center justify-center rounded-e-md text-text-tertiary group-hover:bg-state-base-hover hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
         onClick={onToggle}
       >
         <span
@@ -711,32 +709,17 @@ function AgentPromptProviderIcon({
 }
 
 function AgentPromptToolFooter({ onAddCliTool }: { onAddCliTool?: () => void }) {
-  const { t } = useTranslation(['agentV2', 'plugin'])
-  const marketplace = useMarketplace()
+  const { t } = useTranslation(['agentV2'])
 
-  if (!marketplace && !onAddCliTool) return null
+  if (!onAddCliTool) return null
 
   return (
     <div className="border-t border-divider-subtle p-1">
-      {marketplace && (
-        <a
-          href={marketplace.category(PluginCategoryEnum.tool)}
-          target="_blank"
-          rel="noreferrer"
-          {...agentPromptSlashMenuItemProps}
-          className="flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
-        >
-          <span aria-hidden className="i-ri-store-2-line size-4 shrink-0 text-text-secondary" />
-          <span className="system-sm-regular text-text-secondary">
-            {t(($) => $.findMoreInMarketplace, { ns: 'plugin' })}
-          </span>
-        </a>
-      )}
       {onAddCliTool && (
         <button
           type="button"
           {...agentPromptSlashMenuItemProps}
-          className="flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+          className="flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
           onClick={onAddCliTool}
         >
           <span aria-hidden className="i-ri-add-line size-4 shrink-0 text-text-secondary" />
@@ -762,11 +745,11 @@ function AgentPromptProviderToolActionRow({
     <button
       type="button"
       {...agentPromptSlashMenuItemProps}
-      className="flex h-6 w-full items-center gap-1 rounded-md text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+      className="flex h-6 w-full items-center gap-1 rounded-md text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
       onClick={onClick}
     >
-      <span className="ml-4 h-full w-px shrink-0 bg-divider-subtle" />
-      <span className="flex min-w-0 flex-1 items-center gap-1 py-1 pr-2 pl-3">
+      <span className="ms-4 h-full w-px shrink-0 bg-divider-subtle" />
+      <span className="flex min-w-0 flex-1 items-center gap-1 py-1 ps-3 pe-2">
         <span className="min-w-0 flex-1 truncate system-sm-regular text-text-secondary">
           {getLocalizedText(tool.label, language) || tool.name}
         </span>
@@ -788,10 +771,10 @@ function AgentPromptCliToolRow({
     <button
       type="button"
       {...agentPromptSlashMenuItemProps}
-      className="flex h-7 w-full items-center gap-1 rounded-md text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+      className="flex h-7 w-full items-center gap-1 rounded-md text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
       onClick={onClick}
     >
-      <span className="flex min-w-0 flex-1 items-center gap-1.5 py-1 pr-8 pl-2">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 py-1 ps-2 pe-8">
         <span className="flex size-5 shrink-0 items-center justify-center rounded-md border-[0.5px] border-effects-icon-border bg-background-default-dodge">
           <span aria-hidden className="i-ri-terminal-box-line size-3.5 text-text-tertiary" />
         </span>
@@ -864,10 +847,10 @@ function AgentPromptSubmenuRow({
     <button
       type="button"
       {...agentPromptSlashMenuItemProps}
-      className="flex h-6 w-full items-center gap-1 rounded-md text-left hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
+      className="flex h-6 w-full items-center gap-1 rounded-md text-start hover:bg-state-base-hover focus-visible:bg-state-base-hover focus-visible:outline-hidden data-agent-prompt-menu-active:bg-state-base-hover"
       onClick={onClick}
     >
-      <span className={`flex min-w-0 flex-1 items-center gap-1 ${indent} pr-2`}>
+      <span className={`flex min-w-0 flex-1 items-center gap-1 ${indent} pe-2`}>
         {typeof icon === 'string' && (
           <span aria-hidden className={`${icon} size-4 shrink-0 text-text-secondary`} />
         )}
@@ -879,7 +862,7 @@ function AgentPromptSubmenuRow({
       {hasChildren && (
         <span
           aria-hidden
-          className="mr-1.5 i-ri-arrow-right-s-line size-4 shrink-0 text-text-tertiary"
+          className="me-1.5 i-ri-arrow-right-s-line size-4 shrink-0 text-text-tertiary"
         />
       )}
     </button>

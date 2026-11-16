@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "เพิ่มแล้ว",
   "nodes.humanInput.deliveryMethod.contactTip1": "ไม่มีวิธีการส่งมอบที่คุณต้องการหรือไม่?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "แจ้งให้เราทราบที่ <email>support@dify.ai</email>",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "สมาชิกทั้งหมด ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "เนื้อหา",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "เนื้อหาต้องมี {{field}}",

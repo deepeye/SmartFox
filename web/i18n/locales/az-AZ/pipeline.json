@@ -15,7 +15,6 @@
   "inputField.manage": "İdarə et",
   "publishToast.desc": "Emal axını dərc edilmədikdə bilik bazası qovşağında hissələrin strukturunu dəyişə bilərsiniz. Emal axınının quruluşu və dəyişikliklər avtomatik olaraq qaralama kimi yadda saxlanılacaq.",
   "publishToast.title": "Bu emal axını hələ dərc edilməyib",
-  "ragToolSuggestions.noRecommendationPlugins": "Tövsiyə olunan inteqrasiyalar yoxdur, daha çoxunu <CustomLink>mağazada</CustomLink> tapın",
   "ragToolSuggestions.title": "RAG üçün təkliflər",
   "result.resultPreview.error": "İcra zamanı xəta baş verdi",
   "result.resultPreview.footerTip": "Sınaq icrası rejimində ən çox {{count}} hissəyə önbaxış edə bilərsiniz",

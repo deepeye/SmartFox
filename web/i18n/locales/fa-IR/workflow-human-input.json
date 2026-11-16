@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "اضافه شد",
   "nodes.humanInput.deliveryMethod.contactTip1": "روش ارسال مورد نظرتان وجود ندارد؟",
-  "nodes.humanInput.deliveryMethod.contactTip2": "به ما اطلاع دهید: <email>support@dify.ai</email>",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "همه اعضا ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "محتوا",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "متن باید شامل {{field}} باشد",

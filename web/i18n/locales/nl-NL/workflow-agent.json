@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Click to view parameter schema",
   "nodes.agent.installPlugin.cancel": "Cancel",
-  "nodes.agent.installPlugin.changelog": "Change log",
   "nodes.agent.installPlugin.desc": "Je staat op het punt de volgende integratie te installeren",
   "nodes.agent.installPlugin.install": "Install",
   "nodes.agent.installPlugin.title": "Integratie installeren",

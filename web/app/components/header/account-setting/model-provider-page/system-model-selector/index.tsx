@@ -41,7 +41,6 @@ type SystemModelSelectorProps = {
   notConfigured: boolean
   isLoading?: boolean
   hideProviderSettingsFooter?: boolean
-  onOpenMarketplace?: () => void
 }
 
 type SystemModelLabelKey =
@@ -80,7 +79,6 @@ const SystemModel: FC<SystemModelSelectorProps> = ({
   notConfigured,
   isLoading,
   hideProviderSettingsFooter,
-  onOpenMarketplace,
 }) => {
   const { t } = useTranslation(['common', 'modelProvider'])
   const updateModelList = useUpdateModelList()
@@ -175,17 +173,13 @@ const SystemModel: FC<SystemModelSelectorProps> = ({
           onSave={handleSave}
           onClose={() => handleOpenChange(false)}
           hideProviderSettingsFooter={hideProviderSettingsFooter}
-          onOpenMarketplace={onOpenMarketplace}
         />
       </DialogContent>
     </Dialog>
   )
 }
 
-type SystemModelSessionProps = Pick<
-  SystemModelSelectorProps,
-  'hideProviderSettingsFooter' | 'onOpenMarketplace'
-> & {
+type SystemModelSessionProps = Pick<SystemModelSelectorProps, 'hideProviderSettingsFooter'> & {
   isSaving: boolean
   saveError?: string
   onSave: (defaultModels: DefaultModelDraft, changedModelTypes: ModelTypeEnum[]) => void
@@ -198,7 +192,6 @@ function SystemModelSession({
   onSave,
   onClose,
   hideProviderSettingsFooter,
-  onOpenMarketplace,
 }: SystemModelSessionProps) {
   const [clearConfirmation, setClearConfirmation] = useState<ClearConfirmation>()
   const { t } = useTranslation(['common', 'modelProvider'])
@@ -399,7 +392,6 @@ function SystemModelSession({
                   value={defaultModels?.[ModelTypeEnum.textGeneration]}
                   models={textGenerationModelList}
                   hideProviderSettingsFooter={hideProviderSettingsFooter}
-                  onOpenMarketplace={onOpenMarketplace}
                   onConfigureEmptyState={onClose}
                   showModelMeta={false}
                   onValueChange={(model) =>
@@ -423,7 +415,6 @@ function SystemModelSession({
                   value={defaultModels?.[ModelTypeEnum.textEmbedding]}
                   models={embeddingModelList}
                   hideProviderSettingsFooter={hideProviderSettingsFooter}
-                  onOpenMarketplace={onOpenMarketplace}
                   onConfigureEmptyState={onClose}
                   showModelMeta={false}
                   onValueChange={(model) =>
@@ -441,7 +432,6 @@ function SystemModelSession({
                   value={defaultModels?.[ModelTypeEnum.rerank]}
                   models={rerankModelList}
                   hideProviderSettingsFooter={hideProviderSettingsFooter}
-                  onOpenMarketplace={onOpenMarketplace}
                   onConfigureEmptyState={onClose}
                   showModelMeta={false}
                   onValueChange={(model) => handleChangeDefaultModel(ModelTypeEnum.rerank, model)}
@@ -463,7 +453,6 @@ function SystemModelSession({
                   value={defaultModels?.[ModelTypeEnum.speech2text]}
                   models={speech2textModelList}
                   hideProviderSettingsFooter={hideProviderSettingsFooter}
-                  onOpenMarketplace={onOpenMarketplace}
                   onConfigureEmptyState={onClose}
                   showModelMeta={false}
                   onValueChange={(model) =>
@@ -481,7 +470,6 @@ function SystemModelSession({
                   value={defaultModels?.[ModelTypeEnum.tts]}
                   models={ttsModelList}
                   hideProviderSettingsFooter={hideProviderSettingsFooter}
-                  onOpenMarketplace={onOpenMarketplace}
                   onConfigureEmptyState={onClose}
                   showModelMeta={false}
                   onValueChange={(model) => handleChangeDefaultModel(ModelTypeEnum.tts, model)}

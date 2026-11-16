@@ -12,7 +12,7 @@ export type MainNavRouteConfig = {
   icon: string
   activeIcon: string
   visibility: MainNavRouteVisibility
-  feature?: 'agentV2' | 'contacts' | 'marketplace'
+  feature?: 'agentV2' | 'contacts'
 } & ({ label: string; labelKey?: never } | { label?: never; labelKey: string })
 
 export type MainNavRouteVisibilityOptions = {
@@ -21,7 +21,6 @@ export type MainNavRouteVisibilityOptions = {
   contactsEnabled: boolean
   canViewSkills: boolean
   isCurrentWorkspaceDatasetOperator: boolean
-  marketplaceEnabled: boolean
   skillEnabled: boolean
 }
 
@@ -110,19 +109,6 @@ export const MAIN_NAV_ROUTES = [
     activeIcon: 'i-custom-vender-main-nav-integrations-v2-active',
     visibility: VISIBLE_TO_ALL,
   },
-  {
-    key: 'marketplace',
-    href: '/marketplace',
-    labelKey: 'mainNav.marketplace',
-    active: (path: string) =>
-      isPathUnderRoute(path, '/marketplace') ||
-      isPathUnderRoute(path, '/plugins') ||
-      isPathUnderRoute(path, '/templates'),
-    icon: 'i-custom-vender-main-nav-marketplace-v2',
-    activeIcon: 'i-custom-vender-main-nav-marketplace-v2-active',
-    visibility: VISIBLE_TO_ALL,
-    feature: 'marketplace',
-  },
 ] as const satisfies readonly MainNavRouteConfig[]
 
 export function isMainNavRouteVisible(
@@ -130,8 +116,6 @@ export function isMainNavRouteVisible(
   options: MainNavRouteVisibilityOptions,
 ) {
   if (route.feature === 'agentV2' && !options.agentV2Enabled) return false
-
-  if (route.feature === 'marketplace' && !options.marketplaceEnabled) return false
 
   if (route.feature === 'contacts' && !options.contactsEnabled) return false
 

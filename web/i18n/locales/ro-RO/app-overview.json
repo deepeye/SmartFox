@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "mod",
   "overview.appInfo.customize.way1.name": "Bifurcați codul clientului, modificați-l și implementați-l pe Vercel (recomandat)",
   "overview.appInfo.customize.way1.step1": "Bifurcați codul clientului și modificați-l",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Faceți clic aici pentru a bifurca codul sursă în contul dvs. GitHub și a modifica codul",
   "overview.appInfo.customize.way1.step2": "Implementați pe Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Importați depozitul",

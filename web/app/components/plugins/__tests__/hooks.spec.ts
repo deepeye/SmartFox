@@ -64,14 +64,9 @@ describe('usePluginPageTabs', () => {
     vi.clearAllMocks()
   })
 
-  it('should return two tabs: plugins first, marketplace second', () => {
+  it('should return the plugins tab', () => {
     const { result } = renderHook(() => usePluginPageTabs())
 
-    expect(result.current).toHaveLength(2)
-    expect(result.current[0]).toEqual({ value: 'plugins', text: 'navigation.menus.plugins' })
-    expect(result.current[1]).toEqual({
-      value: 'discover',
-      text: 'navigation.menus.exploreMarketplace',
-    })
+    expect(result.current).toEqual([{ value: 'plugins', text: 'navigation.menus.plugins' }])
   })
 })

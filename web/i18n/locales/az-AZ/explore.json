@@ -7,7 +7,6 @@
   "apps.description": "İcma və Dify komandası tərəfindən hazırlanmış istifadəyə hazır şablonlar.",
   "apps.resultNum": "{{num}} nəticə",
   "apps.title": "Şablonlar",
-  "apps.viewMore": "Daha çox göstər",
   "banner.carouselLabel": "Seçilmiş məzmun",
   "banner.greeting": "Yenidən xoş gəlmisiniz, {{name}}👋",
   "banner.startRotation": "Slaydların növbələşməsini başlat",

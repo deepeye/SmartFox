@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Đã thêm",
   "nodes.humanInput.deliveryMethod.contactTip1": "Thiếu phương thức giao hàng bạn cần?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Hãy cho chúng tôi biết tại <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Tất cả thành viên ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Nội dung",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Nội dung phải chứa {{field}}",

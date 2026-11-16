@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next'
 import InstallFromGitHub from '@/app/components/plugins/install-plugin/install-from-github'
 import InstallFromLocalPackage from '@/app/components/plugins/install-plugin/install-from-local-package'
 import { SUPPORT_INSTALL_LOCAL_FILE_EXTENSIONS } from '@/config'
-import { useMarketplace } from '@/features/marketplace/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { useInstalledPluginList } from '@/service/use-plugins'
 import Line from '../../marketplace/empty/line'
@@ -31,25 +30,21 @@ type EmptyProps = {
   canInstall?: boolean
   contentInset?: PluginPageContentInset
   installContextCategory?: PluginCategoryEnum
-  onSwitchToMarketplace?: () => void
 }
 
 const Empty = ({
   canInstall = true,
   contentInset = 'default',
   installContextCategory,
-  onSwitchToMarketplace,
 }: EmptyProps) => {
   const { t } = useTranslation(['plugin'])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedAction, setSelectedAction] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const enable_marketplace = useMarketplace() !== null
   const { data: plugin_installation_permission } = useSuspenseQuery({
     ...systemFeaturesQueryOptions(),
     select: (s) => s.plugin_installation_permission,
   })
-  const setActiveTab = usePluginPageContext((v) => v.setActiveTab)
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!canInstall) {
@@ -83,12 +78,6 @@ const Empty = ({
     if (!canInstall) return []
 
     const methods: InstallMethod[] = []
-    if (enable_marketplace)
-      methods.push({
-        iconClassName: 'i-custom-vender-solid-mediaAndDevices-magic-box',
-        text: t(($) => $['source.marketplace'], { ns: 'plugin' }),
-        action: 'marketplace',
-      })
 
     if (plugin_installation_permission.restrict_to_marketplace_only) return methods
 
@@ -103,7 +92,7 @@ const Empty = ({
       action: 'local',
     })
     return methods
-  }, [canInstall, plugin_installation_permission, enable_marketplace, t])
+  }, [canInstall, plugin_installation_permission, t])
   const contentPaddingClassName = pluginPageContentInsetClassNames[contentInset]
   const contentFrameClassName = cn(
     pluginPageContentFrameClassNames[contentInset],
@@ -136,8 +125,8 @@ const Empty = ({
                   aria-hidden
                   className="i-custom-vender-other-group size-5 text-text-tertiary"
                 />
-                <Line className="absolute top-1/2 -right-px -translate-y-1/2" />
-                <Line className="absolute top-1/2 -left-px -translate-y-1/2" />
+                <Line className="absolute -inset-e-px top-1/2 -translate-y-1/2" />
+                <Line className="absolute -inset-s-px top-1/2 -translate-y-1/2" />
                 <Line className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90" />
                 <Line className="absolute top-full left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90" />
               </div>
@@ -160,8 +149,6 @@ const Empty = ({
                     className="h-8 w-full justify-start py-2 system-sm-medium"
                     onClick={() => {
                       if (action === 'local') fileInputRef.current?.click()
-                      else if (action === 'marketplace')
-                        onSwitchToMarketplace ? onSwitchToMarketplace() : setActiveTab('discover')
                       else setSelectedAction(action)
                     }}
                   >
@@ -169,7 +156,7 @@ const Empty = ({
                       aria-hidden
                       className={cn(iconClassName, 'size-4 text-components-button-secondary-text')}
                     />
-                    <span className="min-w-0 flex-1 truncate text-left">{text}</span>
+                    <span className="min-w-0 flex-1 truncate text-start">{text}</span>
                   </Button>
                 ))}
               </div>

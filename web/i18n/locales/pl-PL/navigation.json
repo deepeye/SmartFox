@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Przepływ pracy jako narzędzie",
-  "mainNav.help.creatorCenter": "Centrum twórców",
-  "mainNav.help.docs": "Dokumentacja",
   "mainNav.help.learnDify": "Poznaj Dify",
   "mainNav.help.openMenu": "Otwórz menu pomocy",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Szczegóły aplikacji",
   "menus.apps": "Studio",
   "menus.datasets": "Wiedza",
-  "menus.exploreMarketplace": "Zapoznaj się z Marketplace",
   "menus.plugins": "Integracjay",
   "menus.status": "beta",
   "menus.tools": "Narzędzia",

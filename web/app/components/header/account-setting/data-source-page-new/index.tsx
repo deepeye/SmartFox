@@ -8,17 +8,14 @@ import { usePluginsWithLatestVersion } from '@/app/components/plugins/hooks'
 import { usePluginSettingsAccess } from '@/app/components/plugins/plugin-page/use-reference-setting'
 import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { STEP_BY_STEP_TOUR_TARGETS } from '@/app/components/step-by-step-tour/target-registry'
-import { useMarketplace } from '@/features/marketplace/client'
 import { useRenderI18nObject } from '@/hooks/use-i18n'
 import { consoleQuery } from '@/service/console'
 import { useInstalledPluginList, useInvalidateInstalledPluginList } from '@/service/use-plugins'
 import { UpdateSettingDialog } from '../update-setting-dialog'
 import Card from './card'
-import InstallFromMarketplace from './install-from-marketplace'
 
 type DataSourcePageProps = {
   layout?: (parts: { body: ReactNode; toolbar: ReactNode }) => ReactNode
-  onOpenMarketplace?: () => void
   stickyToolbar?: boolean
 }
 
@@ -52,13 +49,12 @@ function DataSourceListSkeleton() {
   )
 }
 
-const DataSourcePage = ({ layout, onOpenMarketplace, stickyToolbar }: DataSourcePageProps) => {
+const DataSourcePage = ({ layout, stickyToolbar }: DataSourcePageProps) => {
   const { t } = useTranslation(['common', 'plugin'])
   const queryClient = useQueryClient()
   const renderI18nObject = useRenderI18nObject()
   const [searchText, setSearchText] = useState('')
   const { canSetPluginPreferences } = usePluginSettingsAccess()
-  const marketplace = useMarketplace()
   const { data, isLoading: isDataSourceListLoading } = useQuery(
     consoleQuery.auth.plugin.datasource.list.get.queryOptions(),
   )
@@ -175,14 +171,6 @@ const DataSourcePage = ({ layout, onOpenMarketplace, stickyToolbar }: DataSource
             )
           })}
         </div>
-      )}
-      {!isDataSourceListLoading && marketplace && (
-        <InstallFromMarketplace
-          marketplace={marketplace}
-          providers={dataSources}
-          searchText={searchText}
-          onOpenMarketplace={onOpenMarketplace}
-        />
       )}
     </>
   )

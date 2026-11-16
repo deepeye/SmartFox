@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "способ",
   "overview.appInfo.customize.way1.name": "Создайте форк клиентского кода, измените его и разверните на Vercel (рекомендуется)",
   "overview.appInfo.customize.way1.step1": "Создайте форк клиентского кода и измените его",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Нажмите здесь, чтобы создать форк исходного кода в своей учетной записи GitHub и изменить код",
   "overview.appInfo.customize.way1.step2": "Развернуть на Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Импортировать репозиторий",

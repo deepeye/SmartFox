@@ -18,13 +18,12 @@ import {
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { isAgentV2Enabled } from '@/features/agent-v2/feature-flag'
 import { isContactsManagementEnabled } from '@/features/contacts/management/feature-flag'
-import { getApplicationTitle } from '@/utils/document-title'
-import { useMarketplace } from '@/features/marketplace/client'
 import { useCanViewSkills } from '@/features/skills/permissions'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import Link from '@/next/link'
 import { usePathname } from '@/next/navigation'
 import { consoleQuery } from '@/service/console'
+import { getApplicationTitle } from '@/utils/document-title'
 import AccountSection from './components/account-section'
 import ContactSupport from './components/contact-support'
 import HelpMenu from './components/help-menu'
@@ -62,7 +61,6 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
   const pathname = usePathname()
   const isCurrentWorkspaceDatasetOperator = useAtomValue(isCurrentWorkspaceDatasetOperatorAtom)
   const isCurrentWorkspaceManager = useAtomValue(isCurrentWorkspaceManagerAtom)
-  const marketplaceEnabled = useMarketplace() !== null
   const { data: currentEnv } = useSuspenseQuery({
     ...userProfileQueryOptions(),
     select: (data) => data.meta.currentEnv,
@@ -86,7 +84,6 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
           contactsEnabled,
           canViewSkills,
           isCurrentWorkspaceDatasetOperator,
-          marketplaceEnabled,
           skillEnabled: enableSkill === true,
         }),
       ).map((route) => {
@@ -112,7 +109,6 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
       enableSkill,
       isCurrentWorkspaceDatasetOperator,
       isCurrentWorkspaceManager,
-      marketplaceEnabled,
       t,
     ],
   )

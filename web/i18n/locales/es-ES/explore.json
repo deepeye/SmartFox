@@ -7,7 +7,6 @@
   "apps.description": "Plantillas listas para usar de la comunidad y el equipo de Dify.",
   "apps.resultNum": "{{num}} resultados",
   "apps.title": "Plantillas",
-  "apps.viewMore": "Ver más",
   "banner.carouselLabel": "Contenido destacado",
   "banner.greeting": "Bienvenido de nuevo, {{name}} 👋",
   "banner.startRotation": "Iniciar rotación de diapositivas",

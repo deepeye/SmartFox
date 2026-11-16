@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "طريقة",
   "overview.appInfo.customize.way1.name": "انسخ كود العميل، وقم بتعديله وانشره على Vercel (موصى به)",
   "overview.appInfo.customize.way1.step1": "انسخ كود العميل وقم بتعديله",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "انقر هنا لنسخ الكود المصدري إلى حساب GitHub الخاص بك وتعديل الكود",
   "overview.appInfo.customize.way1.step2": "نشر على Vercel",
   "overview.appInfo.customize.way1.step2Operation": "استيراد المستودع",

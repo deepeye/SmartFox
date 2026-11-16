@@ -36,10 +36,6 @@ const api = vi.hoisted(() => ({
     vi.fn<
       typeof import('@/service/console').consoleClient.enterprise.appDeploy.deploymentService.listEnvironmentDeployments
     >(),
-  marketplace:
-    vi.fn<
-      typeof import('@/service/console').consoleClient.apps.byAppId.publishToCreatorsPlatform.post
-    >(),
   createTool:
     vi.fn<
       typeof import('@/service/console').consoleClient.workspaces.current.toolProvider.workflow.create.post
@@ -75,7 +71,6 @@ vi.mock('@/service/console', async (importOriginal) => {
       'rag.pipelines.datasourcePlugins.get': async () => [],
     }),
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
-      'apps.byAppId.publishToCreatorsPlatform.post': api.marketplace,
       'workspaces.current.toolProvider.workflow.create.post': api.createTool,
     }),
   }
@@ -93,9 +88,6 @@ beforeEach(() => {
     )
   api.environments.mockReset().mockResolvedValue({ data: [] })
   api.deployments.mockReset().mockResolvedValue({ environment_deployments: [] })
-  api.marketplace
-    .mockReset()
-    .mockResolvedValue({ redirect_url: 'https://marketplace.example.com/publish?code=abc' })
   api.createTool.mockReset().mockResolvedValue({ result: 'success' })
   api.access.mockReset().mockResolvedValue({ result: true })
   api.patch.mockReset().mockResolvedValue(createWorkflowResponseFixture())
@@ -434,58 +426,6 @@ it('keeps failed publish and restore actions available for retry', async () => {
     ).not.toBeInTheDocument(),
   )
   expect(onRestore).toHaveBeenCalledTimes(2)
-})
-
-it('opens the marketplace redirect after a successful submission', async () => {
-  const user = userEvent.setup()
-  renderPublisher({ systemFeatures: { enable_creators_platform: true } })
-  await user.click(trigger())
-  await user.click(screen.getByRole('button', { name: 'workflow.common.publishToMarketplace' }))
-  await waitFor(() =>
-    expect(window.open).toHaveBeenCalledWith(
-      'https://marketplace.example.com/publish?code=abc',
-      '_blank',
-    ),
-  )
-  expect(api.marketplace).toHaveBeenCalledExactlyOnceWith(
-    { params: { app_id: 'app-1' } },
-    { context: { silent: true } },
-  )
-})
-
-it('shows a marketplace error and lets the user retry', async () => {
-  const user = userEvent.setup()
-  const error = vi.spyOn(toast, 'error')
-  api.marketplace.mockRejectedValueOnce(new Error('network error'))
-  renderPublisher({ systemFeatures: { enable_creators_platform: true } })
-  await user.click(trigger())
-  await user.click(screen.getByRole('button', { name: 'workflow.common.publishToMarketplace' }))
-  await waitFor(() => expect(error).toHaveBeenCalledWith('network error'))
-  expect(window.open).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'workflow.common.publishToMarketplace' }))
-  await waitFor(() => expect(window.open).toHaveBeenCalledOnce())
-})
-
-it('disables marketplace submission until a version is published', async () => {
-  const user = userEvent.setup()
-  renderPublisher({
-    props: { publishedAt: undefined },
-    systemFeatures: { enable_creators_platform: true },
-  })
-  await user.click(trigger())
-  expect(
-    screen.getByRole('button', { name: 'workflow.common.publishToMarketplace' }),
-  ).toBeDisabled()
-  expect(api.marketplace).not.toHaveBeenCalled()
-})
-
-it('hides marketplace submission when the feature is disabled', async () => {
-  const user = userEvent.setup()
-  renderPublisher()
-  await user.click(trigger())
-  expect(
-    screen.queryByRole('button', { name: 'workflow.common.publishToMarketplace' }),
-  ).not.toBeInTheDocument()
 })
 
 it('refreshes the visible version and workflow store after receiving a collaborator publication', async () => {

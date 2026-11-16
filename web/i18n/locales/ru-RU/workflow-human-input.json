@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Добавлено",
   "nodes.humanInput.deliveryMethod.contactTip1": "Не хватает нужного вам способа доставки?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Сообщите нам по адресу <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Все участники ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Содержание",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Тело должно содержать {{field}}",

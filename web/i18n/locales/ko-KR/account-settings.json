@@ -26,8 +26,6 @@
   "account.delete": "계정 삭제",
   "account.deleteLabel": "확인하려면 아래 이메일을 입력하십시오.",
   "account.deletePlaceholder": "이메일을 입력해 주세요",
-  "account.deletePrivacyLink": "개인 정보 보호 정책.",
-  "account.deletePrivacyLinkTip": "당사가 귀하의 데이터를 처리하는 방법에 대한 자세한 내용은 다음을 참조하십시오.",
   "account.deleteSuccessTip": "계정 삭제를 완료하는 데 시간이 필요합니다. 모든 작업이 완료되면 이메일로 연락드리겠습니다.",
   "account.deleteTip": "계정을 삭제하면 모든 데이터가 영구적으로 지워지며 복구할 수 없습니다.",
   "account.editName": "이름 편집",

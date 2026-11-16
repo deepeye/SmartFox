@@ -1,16 +1,12 @@
 import type { AgentProviderResponse } from '@dify/contracts/api/console/workspaces/types.gen'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { createPlugin } from '@/app/components/workflow/block-selector/__tests__/factories'
 import { renderWithConsoleQuery as render } from '@/test/console/query-data'
-import { runDebouncedUserInteraction } from '@/test/debounce'
 import { createDeferred } from '@/test/deferred'
 import { createInstalledPluginFixture } from '@/test/fixtures/plugin'
 import { createProvider, createStrategy } from '../../../agent/__tests__/strategy-fixture'
 import { AgentStrategySelector } from '../agent-strategy-selector'
-
-const MARKETPLACE_SEARCH_DEBOUNCE_MS = 500
 
 const { request, marketplace, install, manifest } = vi.hoisted(() => ({
   request: vi.fn(),
@@ -40,7 +36,7 @@ vi.mock('@/service/console', async (importOriginal) => {
 
 beforeEach(() => {
   request.mockReset()
-  marketplace.mockReset().mockResolvedValue({ data: { plugins: [], total: 0 } })
+  marketplace.mockReset().mockResolvedValue({ data: { plugins: [] } })
   manifest.mockReset().mockResolvedValue({ plugins: [] })
   install.mockReset()
 })
@@ -164,7 +160,6 @@ it('filters by provider identity without changing the saved selection or opening
   expect(screen.queryByRole('button', { name: 'Display name' })).not.toBeInTheDocument()
   expect(screen.getByText('tools.addToolModal.agent.title')).toBeInTheDocument()
   expect(onChange).not.toHaveBeenCalled()
-  expect(marketplace).not.toHaveBeenCalled()
 })
 
 it('keeps letter navigation for long catalogs and removes it in tree view', async () => {
@@ -187,71 +182,6 @@ it('keeps letter navigation for long catalogs and removes it in tree view', asyn
   scrollIntoView.mockRestore()
   await user.click(screen.getByRole('radio', { name: 'workflow.tabs.treeView' }))
   expect(screen.queryByRole('button', { name: 'K' })).not.toBeInTheDocument()
-})
-
-it('keeps marketplace search and its category link alongside the installed catalog', async () => {
-  const user = userEvent.setup()
-  marketplace.mockResolvedValue({
-    data: {
-      total: 2,
-      plugins: [
-        createPlugin({ label: { en_US: 'Marketplace strategy', zh_Hans: 'Marketplace strategy' } }),
-      ],
-    },
-  })
-  request.mockImplementation(() => Promise.resolve(Response.json([createProvider()])))
-  render(<AgentStrategySelector onChange={vi.fn()} />, {
-    systemFeatures: { enable_marketplace: true },
-  })
-  await user.click(screen.getByText('workflowAgent.nodes.agent.strategy.selectTip'))
-  const link = screen.getByRole('link', { name: 'plugin.findMoreInMarketplace' })
-  expect(new URL(link.getAttribute('href')!, window.location.href).pathname).toBe(
-    '/plugins/agent-strategy',
-  )
-  await screen.findByRole('button', { name: 'Agent provider' })
-  await runDebouncedUserInteraction(MARKETPLACE_SEARCH_DEBOUNCE_MS, async (search) => {
-    await search.type(
-      screen.getByPlaceholderText('workflowAgent.nodes.agent.strategy.searchPlaceholder'),
-      'react',
-    )
-  })
-  expect(await screen.findByText('Marketplace strategy')).toBeInTheDocument()
-  expect(marketplace).toHaveBeenCalledWith(
-    '/plugins/search/advanced',
-    expect.objectContaining({
-      body: expect.objectContaining({ query: 'react', category: PluginCategoryEnum.agent }),
-    }),
-  )
-})
-
-it('shows installed strategies once and keeps other marketplace results available', async () => {
-  const user = userEvent.setup()
-  const provider = createProvider()
-  marketplace.mockResolvedValue({
-    data: {
-      total: 2,
-      plugins: [
-        createPlugin({ plugin_id: provider.plugin_id, label: { en_US: 'Installed Marketplace' } }),
-        createPlugin({ plugin_id: 'org/available', label: { en_US: 'Available Marketplace' } }),
-      ],
-    },
-  })
-  request.mockImplementation(() => Promise.resolve(Response.json([provider])))
-  render(<AgentStrategySelector onChange={vi.fn()} />, {
-    systemFeatures: { enable_marketplace: true },
-  })
-
-  await user.click(screen.getByText('workflowAgent.nodes.agent.strategy.selectTip'))
-  expect(await screen.findByRole('button', { name: 'Agent provider' })).toBeInTheDocument()
-  await runDebouncedUserInteraction(MARKETPLACE_SEARCH_DEBOUNCE_MS, async (search) => {
-    await search.type(
-      screen.getByPlaceholderText('workflowAgent.nodes.agent.strategy.searchPlaceholder'),
-      'agent',
-    )
-  })
-  await screen.findByText('Available Marketplace')
-  expect(screen.queryByText('Installed Marketplace')).not.toBeInTheDocument()
-  expect(await screen.findByText('Available Marketplace')).toBeInTheDocument()
 })
 
 it('preserves an older saved selection with no plugin identifier until the user chooses a replacement', async () => {

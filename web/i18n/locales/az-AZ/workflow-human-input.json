@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Əlavə edilib",
   "nodes.humanInput.deliveryMethod.contactTip1": "Sizə lazım olan çatdırılma üsulu yoxdur?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Bizə <email>support@dify.ai</email> ünvanına yazaraq bildirin.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Bütün üzvlər ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Məzmun",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Məzmunda {{field}} olmalıdır",

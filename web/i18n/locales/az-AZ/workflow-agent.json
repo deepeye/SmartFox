@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Parametr sxeminə baxmaq üçün kliklə",
   "nodes.agent.installPlugin.cancel": "Ləğv et",
-  "nodes.agent.installPlugin.changelog": "Dəyişiklik jurnalı",
   "nodes.agent.installPlugin.desc": "Aşağıdakı inteqrasiya quraşdırılacaq",
   "nodes.agent.installPlugin.install": "Quraşdır",
   "nodes.agent.installPlugin.title": "İnteqrasiyanın quraşdırılması",

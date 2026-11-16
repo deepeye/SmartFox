@@ -2,7 +2,6 @@ import type { ActionItem } from './types'
 import { agentAction } from './agent'
 import { appAction } from './app'
 import { knowledgeAction } from './knowledge'
-import { pluginAction } from './plugin'
 import { ragPipelineNodesAction } from './rag-pipeline-nodes'
 import { skillAction } from './skill'
 import { workflowNodesAction } from './workflow-nodes'
@@ -14,13 +13,11 @@ const defaultActions = {
 
 type ActionAvailability = {
   agents: boolean
-  plugins: boolean
   skills: boolean
 }
 
 const defaultAvailability: ActionAvailability = {
   agents: false,
-  plugins: true,
   skills: true,
 }
 
@@ -33,7 +30,6 @@ export function createActions(
   const availableActions = {
     ...defaultActions,
     slash,
-    ...(availability.plugins ? { plugin: pluginAction } : {}),
     ...(availability.skills ? { skill: skillAction } : {}),
     ...(availability.agents ? { agent: agentAction } : {}),
   }

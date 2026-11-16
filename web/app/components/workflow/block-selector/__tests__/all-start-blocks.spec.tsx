@@ -5,18 +5,14 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { onTestFinished } from 'vite-plus/test'
 import { useLocale } from '#i18n'
-import { useMarketplacePlugins } from '@/app/components/plugins/marketplace/query'
-import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { CollectionType } from '@/app/components/tools/types'
 import { useGetLanguage } from '@/context/i18n'
-import { useFeaturedTriggersRecommendations } from '@/service/use-plugins'
 import { useAllTriggerPlugins, useInvalidateAllTriggerPlugins } from '@/service/use-triggers'
-import { createConsoleQueryClient, createConsoleQueryWrapper } from '@/test/console/query-data'
+import { createConsoleQueryClient } from '@/test/console/query-data'
 import { createNode } from '../../__tests__/fixtures'
 import { renderWorkflowComponent } from '../../__tests__/workflow-test-env'
 import { BlockEnum } from '../../types'
 import AllStartBlocks from '../all-start-blocks'
-import { createPlugin } from './factories'
 
 vi.mock('@/context/i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/context/i18n')>()),
@@ -28,42 +24,17 @@ vi.mock('#i18n', async (importOriginal) => ({
   useLocale: vi.fn(),
 }))
 
-vi.mock('@/app/components/plugins/marketplace/query', () => ({
-  useMarketplacePlugins: vi.fn(),
-}))
-
 vi.mock('@/service/use-triggers', () => ({
   useAllTriggerPlugins: vi.fn(),
   useInvalidateAllTriggerPlugins: vi.fn(),
 }))
 
-vi.mock('@/service/use-plugins', () => ({
-  useFeaturedTriggersRecommendations: vi.fn(),
-}))
-
-vi.mock('@/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/env')>()
-  return {
-    ...actual,
-    env: {
-      ...actual.env,
-      NEXT_PUBLIC_MARKETPLACE_URL_PREFIX: 'https://marketplace.test',
-    },
-  }
-})
-
 const mockUseGetLanguage = vi.mocked(useGetLanguage)
 const mockUseLocale = vi.mocked(useLocale)
-const mockUseMarketplacePlugins = vi.mocked(useMarketplacePlugins)
 const mockUseAllTriggerPlugins = vi.mocked(useAllTriggerPlugins)
 const mockUseInvalidateAllTriggerPlugins = vi.mocked(useInvalidateAllTriggerPlugins)
-const mockUseFeaturedTriggersRecommendations = vi.mocked(useFeaturedTriggersRecommendations)
 
-type UseMarketplacePluginsReturn = ReturnType<typeof useMarketplacePlugins>
 type UseAllTriggerPluginsReturn = ReturnType<typeof useAllTriggerPlugins>
-type UseFeaturedTriggersRecommendationsReturn = ReturnType<
-  typeof useFeaturedTriggersRecommendations
->
 
 const createTriggerProvider = (
   overrides: Partial<TriggerWithProvider> = {},
@@ -101,26 +72,11 @@ const createTriggerProvider = (
   ...overrides,
 })
 
-let enableMarketplaceForRender = false
 let workflowNodes: ReturnType<typeof createNode>[] = []
 const render = (ui: ReactElement) => {
-  const { queryClient } = createConsoleQueryWrapper({
-    systemFeatures: { enable_marketplace: enableMarketplaceForRender },
-  })
+  const queryClient = createConsoleQueryClient()
   return renderWorkflowComponent(ui, { queryClient, initialStoreState: { nodes: workflowNodes } })
 }
-
-const createMarketplacePluginsMock = (
-  plugins: ReturnType<typeof createPlugin>[] = [],
-): UseMarketplacePluginsReturn =>
-  ({
-    data: plugins.length
-      ? {
-          pages: [{ plugins, page: 1, page_size: 40, total: plugins.length }],
-          pageParams: [1],
-        }
-      : undefined,
-  }) as UseMarketplacePluginsReturn
 
 const createTriggerPluginsQueryResult = (
   data: TriggerWithProvider[],
@@ -133,32 +89,19 @@ const createTriggerPluginsQueryResult = (
   }).getCurrentResult()
 }
 
-const createFeaturedTriggersRecommendationsMock = (
-  overrides: Partial<UseFeaturedTriggersRecommendationsReturn> = {},
-): UseFeaturedTriggersRecommendationsReturn => ({
-  plugins: [],
-  isLoading: false,
-  ...overrides,
-})
-
 describe('AllStartBlocks', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    enableMarketplaceForRender = false
     mockUseGetLanguage.mockReturnValue('en_US')
     mockUseLocale.mockReturnValue('en-US')
-    mockUseMarketplacePlugins.mockReturnValue(createMarketplacePluginsMock())
     mockUseAllTriggerPlugins.mockReturnValue(
       createTriggerPluginsQueryResult([createTriggerProvider()]),
     )
     mockUseInvalidateAllTriggerPlugins.mockReturnValue(vi.fn())
-    mockUseFeaturedTriggersRecommendations.mockReturnValue(
-      createFeaturedTriggersRecommendationsMock(),
-    )
     workflowNodes = []
   })
 
-  // The combined start tab should merge built-in blocks, trigger plugins, and marketplace states.
+  // The combined start tab should merge built-in blocks and installed trigger plugins.
   describe('Content Rendering', () => {
     it('should render start blocks and trigger plugin actions', async () => {
       const user = userEvent.setup()
@@ -195,106 +138,29 @@ describe('AllStartBlocks', () => {
       )
     })
 
-    it('should link to the trigger marketplace when marketplace is enabled', async () => {
-      enableMarketplaceForRender = true
+    it.each(['popover', 'panel'] as const)(
+      'does not render Marketplace links in the %s variant',
+      async (variant) => {
+        render(
+          <AllStartBlocks
+            variant={variant}
+            searchText=""
+            onSelect={vi.fn()}
+            availableBlocksTypes={[BlockEnum.Start, BlockEnum.TriggerPlugin]}
+            allowUserInputSelection
+          />,
+        )
 
-      render(
-        <AllStartBlocks
-          searchText=""
-          onSelect={vi.fn()}
-          availableBlocksTypes={[BlockEnum.TriggerPlugin]}
-        />,
-      )
-
-      const footerLink = await screen.findByRole('link', {
-        name: /plugin\.findMoreInMarketplace/,
-      })
-      expect(footerLink.closest('footer')).toBeInTheDocument()
-      expect(footerLink).toHaveAttribute('href', 'https://marketplace.test/plugins/trigger')
-    })
-
-    it('should expose the panel marketplace destination', async () => {
-      enableMarketplaceForRender = true
-
-      render(
-        <AllStartBlocks
-          variant="panel"
-          searchText=""
-          onSelect={vi.fn()}
-          availableBlocksTypes={[BlockEnum.TriggerPlugin]}
-        />,
-      )
-
-      const footerLink = await screen.findByRole('link', {
-        name: /workflow\.nodes\.startPlaceholder\.browseMoreOnMarketplace/,
-      })
-      expect(footerLink.closest('footer')).toBeInTheDocument()
-      expect(footerLink).toHaveAttribute('href', 'https://marketplace.test/plugins/trigger')
-    })
-
-    it('should render searched marketplace results after built-in and installed trigger options', async () => {
-      enableMarketplaceForRender = true
-      mockUseAllTriggerPlugins.mockReturnValue(
-        createTriggerPluginsQueryResult([
-          createTriggerProvider({
-            label: { en_US: 'Start Provider', zh_Hans: 'Start Provider' },
-          }),
-        ]),
-      )
-      mockUseMarketplacePlugins.mockReturnValue(
-        createMarketplacePluginsMock([
-          createPlugin({
-            name: 'start-marketplace',
-            plugin_id: 'plugin-2',
-            label: { en_US: 'Start Marketplace', zh_Hans: 'Start Marketplace' },
-          }),
-        ]),
-      )
-
-      const { container } = render(
-        <AllStartBlocks
-          searchText="start"
-          onSelect={vi.fn()}
-          availableBlocksTypes={[BlockEnum.Start, BlockEnum.TriggerPlugin]}
-          allowUserInputSelection
-        />,
-      )
-
-      await waitFor(() => {
-        expect(screen.getByText('Start Marketplace')).toBeInTheDocument()
-      })
-
-      const text = container.textContent || ''
-      expect(text.indexOf('workflow.blocks.start')).toBeLessThan(text.indexOf('Start Provider'))
-      expect(text.indexOf('Start Provider')).toBeLessThan(text.indexOf('Start Marketplace'))
-      expect(screen.getAllByRole('link', { name: /plugin\.searchInMarketplace/i })).toHaveLength(1)
-    })
-
-    it('shows installed triggers once and keeps other marketplace results available', async () => {
-      enableMarketplaceForRender = true
-      mockUseMarketplacePlugins.mockReturnValue(
-        createMarketplacePluginsMock([
-          createPlugin({ plugin_id: 'plugin-1', label: { en_US: 'Installed Marketplace' } }),
-          createPlugin({ plugin_id: 'plugin-2', label: { en_US: 'Available Marketplace' } }),
-        ]),
-      )
-
-      render(
-        <AllStartBlocks
-          searchText="provider"
-          onSelect={vi.fn()}
-          availableBlocksTypes={[BlockEnum.TriggerPlugin]}
-        />,
-      )
-
-      expect(await screen.findByText('Provider One')).toBeInTheDocument()
-      expect(screen.queryByText('Installed Marketplace')).not.toBeInTheDocument()
-      expect(screen.getByText('Available Marketplace')).toBeInTheDocument()
-    })
+        await waitFor(() => {
+          expect(screen.getByText('workflow.blocks.start')).toBeInTheDocument()
+        })
+        expect(screen.getByText('Provider One')).toBeInTheDocument()
+        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+      },
+    )
 
     it('should show the user input conflict state without allowing another start selection', () => {
       const onSelect = vi.fn()
-      enableMarketplaceForRender = true
       workflowNodes = [createNode({ id: 'start', data: { type: BlockEnum.Start } })]
 
       render(
@@ -313,10 +179,8 @@ describe('AllStartBlocks', () => {
       const userInputButton = screen.getByRole('button', { name: 'workflow.blocks.start' })
       expect(userInputButton).toHaveAttribute('aria-disabled', 'true')
       expect(screen.getByText('common.operation.added')).toBeInTheDocument()
-      const footer = screen.getByRole('link', { name: /plugin\.findMoreInMarketplace/ })
       const disabledRegion = userInputButton.closest('[inert]')
       expect(disabledRegion).toHaveAttribute('inert')
-      expect(disabledRegion).not.toContainElement(footer)
 
       fireEvent.click(userInputButton)
       fireEvent.click(screen.getByText('Provider One'))
@@ -357,9 +221,9 @@ describe('AllStartBlocks', () => {
     })
   })
 
-  // Empty filter states should surface the request-to-community fallback.
+  // Empty filter states should surface the no-results fallback.
   describe('Filtered Empty State', () => {
-    it('should show the no-results state immediately when marketplace search is unavailable', () => {
+    it('should show the no-results state when trigger search has no matches', () => {
       mockUseAllTriggerPlugins.mockReturnValue(createTriggerPluginsQueryResult([]))
 
       render(
@@ -373,82 +237,7 @@ describe('AllStartBlocks', () => {
       expect(
         screen.getByText('workflow.nodes.startPlaceholder.noTriggersFound'),
       ).toBeInTheDocument()
-      expect(mockUseMarketplacePlugins).toHaveBeenLastCalledWith(undefined)
-    })
-
-    it('should query marketplace and show the no-results state when filters have no matches', async () => {
-      enableMarketplaceForRender = true
-      mockUseAllTriggerPlugins.mockReturnValue(createTriggerPluginsQueryResult([]))
-
-      render(
-        <AllStartBlocks
-          searchText="missing"
-          tags={['webhook']}
-          onSelect={vi.fn()}
-          availableBlocksTypes={[BlockEnum.TriggerPlugin]}
-        />,
-      )
-
-      await waitFor(() => {
-        expect(mockUseMarketplacePlugins).toHaveBeenCalledWith({
-          query: 'missing',
-          tags: ['webhook'],
-          category: 'trigger',
-        })
-      })
-
-      expect(
-        screen.getByText('workflow.nodes.startPlaceholder.noTriggersFound'),
-      ).toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: 'workflow.tabs.requestToCommunity' })).toBeNull()
-      expect(screen.getByRole('link', { name: /plugin\.findMoreInMarketplace/ })).toHaveAttribute(
-        'href',
-        'https://marketplace.test/plugins/trigger',
-      )
-    })
-
-    it('should debounce marketplace requests across search and tag changes', async () => {
-      enableMarketplaceForRender = true
-      mockUseAllTriggerPlugins.mockReturnValue(createTriggerPluginsQueryResult([]))
-
-      const props = {
-        onSelect: vi.fn(),
-        availableBlocksTypes: [BlockEnum.TriggerPlugin],
-      }
-      const { rerender } = render(<AllStartBlocks {...props} searchText="" tags={[]} />)
-
-      rerender(<AllStartBlocks {...props} searchText="w" tags={[]} />)
-      rerender(<AllStartBlocks {...props} searchText="web" tags={['api']} />)
-      rerender(<AllStartBlocks {...props} searchText="webhook" tags={['automation']} />)
-
-      expect(
-        mockUseMarketplacePlugins.mock.calls
-          .map(([params]) => params)
-          .filter((params) => params?.query || params?.tags?.length),
-      ).toEqual([])
-      expect(
-        screen.queryByText('workflow.nodes.startPlaceholder.noTriggersFound'),
-      ).not.toBeInTheDocument()
-
-      await waitFor(() => {
-        expect(mockUseMarketplacePlugins).toHaveBeenLastCalledWith({
-          query: 'webhook',
-          tags: ['automation'],
-          category: PluginCategoryEnum.trigger,
-        })
-      })
-
-      expect(
-        mockUseMarketplacePlugins.mock.calls
-          .map(([params]) => params)
-          .filter((params) => params?.query || params?.tags?.length),
-      ).toEqual([
-        {
-          query: 'webhook',
-          tags: ['automation'],
-          category: PluginCategoryEnum.trigger,
-        },
-      ])
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
     })
   })
 })

@@ -69,34 +69,6 @@ vi.mock('@/app/components/plugins/plugin-detail-panel', () => ({
       </section>
     ) : null,
 }))
-vi.mock('@/app/components/tools/marketplace/builtin-marketplace-panel', () => ({
-  BuiltinMarketplacePanel: ({
-    keywords,
-    tagFilterValue,
-  }: {
-    keywords: string
-    tagFilterValue: string[]
-  }) => (
-    <section aria-label="Tool marketplace">
-      {keywords} {tagFilterValue.join(',')}
-    </section>
-  ),
-}))
-vi.mock('../category-marketplace-panel', () => ({
-  default: ({
-    category,
-    searchText,
-    tags,
-  }: {
-    category: string
-    searchText: string
-    tags: string[]
-  }) => (
-    <section aria-label={`${category} marketplace`}>
-      {searchText} {tags.join(',')}
-    </section>
-  ),
-}))
 
 const createPlugin = (
   pluginId: string,
@@ -170,14 +142,12 @@ function Harness({
 const renderPanel = async (
   props: ComponentProps<typeof PluginsPanel> = {},
   filters = initialFilters,
-  marketplace = true,
   selection?: PluginPageSelection,
 ) => {
   const result = renderWithConsoleQuery(
     <Harness filters={filters} selection={selection}>
       <PluginsPanel {...props} />
     </Harness>,
-    { systemFeatures: { enable_marketplace: marketplace } },
   )
   await waitFor(() => expect(result.queryClient.isFetching()).toBe(0))
   return result
@@ -245,7 +215,7 @@ describe('Plugin list panel', () => {
     })
   })
 
-  it('applies tag filters to both installed tools and the marketplace handoff', async () => {
+  it('applies tag filters to installed tools and builtin tools', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     plugins = [
@@ -265,7 +235,6 @@ describe('Plugin list panel', () => {
     expect(screen.queryByRole('button', { name: 'Rag Plugin' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Search Builtin/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Rag Builtin/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Tool marketplace' })).toHaveTextContent('search')
     expect(requests.list).toHaveBeenLastCalledWith(
       expect.objectContaining({ query: expect.objectContaining({ tags: ['search'] }) }),
     )
@@ -318,28 +287,11 @@ describe('Plugin list panel', () => {
     async ({ category, empty, target, supportsTags }) => {
       await renderPanel({ fixedCategory: category, canInstall: false })
       expect(screen.getByText(`plugin.list.${empty}`)).toBeInTheDocument()
-      expect(screen.getByRole('region', { name: `${category} marketplace` })).toBeInTheDocument()
-      expect(
-        screen.getByRole('link', { name: 'plugin.marketplace.difyMarketplace' }),
-      ).toHaveAttribute('href', `#plugin-category-marketplace-${category}`)
       expect(screen.queryByRole('button', { name: 'plugin.allCategories' })).not.toBeInTheDocument()
       expect(!!screen.queryByRole('button', { name: 'common.tag.tags' })).toBe(supportsTags)
       expect(document.querySelector(getStepByStepTourTargetSelector(target))).toContainElement(
         screen.getByText(`plugin.list.${empty}`),
       )
-    },
-  )
-
-  it.each([PluginCategoryEnum.trigger, PluginCategoryEnum.agent, PluginCategoryEnum.extension])(
-    'omits %s marketplace navigation when disabled',
-    async (category) => {
-      await renderPanel({ fixedCategory: category }, initialFilters, false)
-      expect(
-        screen.queryByRole('region', { name: `${category} marketplace` }),
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('link', { name: 'plugin.marketplace.difyMarketplace' }),
-      ).not.toBeInTheDocument()
     },
   )
 
@@ -356,13 +308,10 @@ describe('Plugin list panel', () => {
       expect(requests.list).toHaveBeenCalledWith(
         expect.objectContaining({ query: { page: 1, page_size: 30, language: 'en_US' } }),
       )
-      expect(screen.getByRole('region', { name: `${category} marketplace` })).not.toHaveTextContent(
-        'search',
-      )
     },
   )
 
-  it('debounces search changes and filters installed and builtin tools while forwarding marketplace search', async () => {
+  it('debounces search changes and filters installed and builtin tools', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     plugins = [
@@ -381,7 +330,6 @@ describe('Plugin list panel', () => {
     expect(screen.queryByRole('button', { name: 'Alpha Plugin' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Beta Builtin/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Alpha Builtin/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Tool marketplace' })).toHaveTextContent('beta')
   })
 
   it('offers manual pagination on the standalone plugin page and appends the returned cards', async () => {
@@ -448,10 +396,14 @@ describe('Plugin list panel', () => {
   it('preserves the selected plugin details when filtering hides its card', async () => {
     const user = userEvent.setup()
     plugins = [createPlugin('tool-plugin', 'Tool Plugin')]
-    await renderPanel({}, { ...initialFilters, searchQuery: 'missing' }, true, {
-      type: 'plugin',
-      id: 'tool-plugin',
-    })
+    await renderPanel(
+      {},
+      { ...initialFilters, searchQuery: 'missing' },
+      {
+        type: 'plugin',
+        id: 'tool-plugin',
+      },
+    )
     expect(screen.getByText('plugin.list.notFound')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tool Plugin' })).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Plugin details' })).toHaveTextContent('tool-plugin')
@@ -459,7 +411,7 @@ describe('Plugin list panel', () => {
     expect(screen.queryByRole('region', { name: 'Plugin details' })).not.toBeInTheDocument()
   })
 
-  it('keeps category marketplace search available without presenting a no-installation prompt for unmatched searches', async () => {
+  it('does not present a no-installation prompt for unmatched searches', async () => {
     plugins = [createPlugin('trigger', 'Trigger Plugin', [], PluginCategoryEnum.trigger)]
     await renderPanel(
       { fixedCategory: PluginCategoryEnum.trigger },
@@ -468,7 +420,6 @@ describe('Plugin list panel', () => {
     expect(screen.queryByRole('button', { name: 'Trigger Plugin' })).not.toBeInTheDocument()
     expect(screen.queryByText('plugin.list.noTriggerFound')).not.toBeInTheDocument()
     expect(screen.queryByText('plugin.list.noInstalled')).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'trigger marketplace' })).toHaveTextContent('missing')
   })
 })
 

@@ -26,8 +26,6 @@
   "account.delete": "Șterge contul",
   "account.deleteLabel": "Pentru a confirma, vă rugăm să introduceți adresa de e-mail mai jos",
   "account.deletePlaceholder": "Vă rugăm să introduceți adresa de e-mail",
-  "account.deletePrivacyLink": "Politica de confidențialitate.",
-  "account.deletePrivacyLinkTip": "Pentru mai multe informații despre modul în care gestionăm datele dvs., vă rugăm să consultați",
   "account.deleteSuccessTip": "Contul tău are nevoie de timp pentru a termina ștergerea. Vă vom trimite un e-mail când totul este gata.",
   "account.deleteTip": "Ștergerea contului vă va șterge definitiv toate datele și nu pot fi recuperate.",
   "account.editName": "Editează Nume",

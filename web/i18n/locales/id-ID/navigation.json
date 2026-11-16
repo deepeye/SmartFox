@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Alur Kerja sebagai Alat",
-  "mainNav.help.creatorCenter": "Pusat Kreator",
-  "mainNav.help.docs": "Dokumentasi",
   "mainNav.help.learnDify": "Pelajari Dify",
   "mainNav.help.openMenu": "Buka menu bantuan",
   "mainNav.help.stepByStepTour": "Tur langkah demi langkah",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Detail Aplikasi",
   "menus.apps": "Aplikasi",
   "menus.datasets": "Pengetahuan",
-  "menus.exploreMarketplace": "Jelajahi Marketplace",
   "menus.plugins": "Integrasi",
   "menus.status": "beta",
   "menus.tools": "Perkakas",

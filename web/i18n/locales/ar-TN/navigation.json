@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "سير العمل كأداة",
-  "mainNav.help.creatorCenter": "مركز المبدعين",
-  "mainNav.help.docs": "الوثائق",
   "mainNav.help.learnDify": "تعلّم Dify",
   "mainNav.help.openMenu": "فتح قائمة المساعدة",
   "mainNav.help.stepByStepTour": "جولة خطوة بخطوة",
@@ -24,7 +22,6 @@
   "menus.appDetail": "تفاصيل التطبيق",
   "menus.apps": "الاستوديو",
   "menus.datasets": "المعرفة",
-  "menus.exploreMarketplace": "استكشاف السوق",
   "menus.plugins": "الإضافات",
   "menus.status": "بيتا",
   "menus.tools": "الأدوات",

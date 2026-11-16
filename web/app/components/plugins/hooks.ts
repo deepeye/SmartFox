@@ -93,7 +93,6 @@ export const useCategories = (isSingle?: boolean) => {
 
 export const PLUGIN_PAGE_TABS_MAP = {
   plugins: 'plugins',
-  marketplace: 'discover',
 }
 
 export const usePluginPageTabs = () => {
@@ -102,10 +101,6 @@ export const usePluginPageTabs = () => {
     {
       value: PLUGIN_PAGE_TABS_MAP.plugins,
       text: t(($) => $['menus.plugins'], { ns: 'navigation' }),
-    },
-    {
-      value: PLUGIN_PAGE_TABS_MAP.marketplace,
-      text: t(($) => $['menus.exploreMarketplace'], { ns: 'navigation' }),
     },
   ]
   return tabs

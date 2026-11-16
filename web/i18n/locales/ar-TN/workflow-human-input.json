@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "تمت الإضافة",
   "nodes.humanInput.deliveryMethod.contactTip1": "هل تفتقد طريقة تسليم تحتاجها؟",
-  "nodes.humanInput.deliveryMethod.contactTip2": "أخبرنا على <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "جميع الأعضاء ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "المحتوى",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "يجب أن يحتوي النص على {{field}}",

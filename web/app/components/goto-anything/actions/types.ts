@@ -5,17 +5,9 @@ import type { SkillResponse } from '@dify/contracts/api/console/workspaces/types
 import type { keepPreviousData } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import type { TypeWithI18N } from '../../base/form/types'
-import type { Plugin } from '../../plugins/types'
 import type { CommonNodeType } from '../../workflow/types'
 
-type SearchResultType =
-  | 'app'
-  | 'knowledge'
-  | 'plugin'
-  | 'skill'
-  | 'agent'
-  | 'workflow-node'
-  | 'command'
+type SearchResultType = 'app' | 'knowledge' | 'skill' | 'agent' | 'workflow-node' | 'command'
 
 type BaseSearchResult<T> = {
   id: string
@@ -30,10 +22,6 @@ type BaseSearchResult<T> = {
 export type AppSearchResult = {
   type: 'app'
 } & BaseSearchResult<AppPartial>
-
-export type PluginSearchResult = {
-  type: 'plugin'
-} & BaseSearchResult<Plugin>
 
 export type KnowledgeSearchResult = {
   type: 'knowledge'
@@ -61,7 +49,6 @@ export type CommandSearchResult = {
 
 export type SearchResult =
   | AppSearchResult
-  | PluginSearchResult
   | KnowledgeSearchResult
   | SkillSearchResult
   | AgentSearchResult
@@ -69,7 +56,7 @@ export type SearchResult =
   | CommandSearchResult
 
 type ActionItemBase = {
-  key: '@app' | '@knowledge' | '@plugin' | '@skill' | '@agents' | '@node' | '/'
+  key: '@app' | '@knowledge' | '@skill' | '@agents' | '@node' | '/'
   shortcut: string
   title: string | TypeWithI18N
   description: string

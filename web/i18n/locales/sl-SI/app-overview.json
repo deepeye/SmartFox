@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "način",
   "overview.appInfo.customize.way1.name": "Forkajte kodo stranke, jo spremenite in namestite na Vercel (priporočeno)",
   "overview.appInfo.customize.way1.step1": "Forkajte kodo stranke in jo spremenite",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Kliknite tukaj, da forknite izvorno kodo v svoj GitHub račun in spremenite kodo",
   "overview.appInfo.customize.way1.step2": "Namestite na Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Uvoz repozitorija",

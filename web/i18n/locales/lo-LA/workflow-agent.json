@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "ຄລິກເພື່ອເບິ່ງ Parameter Schema",
   "nodes.agent.installPlugin.cancel": "ຍົກເລີກ",
-  "nodes.agent.installPlugin.changelog": "ບັນທຶກການປ່ຽນແປງ",
   "nodes.agent.installPlugin.desc": "ກຳລັງຈະຕິດຕັ້ງການເຊື່ອມຕໍ່ຕໍ່ໄປນີ້",
   "nodes.agent.installPlugin.install": "ຕິດຕັ້ງ",
   "nodes.agent.installPlugin.title": "ຕິດຕັ້ງການເຊື່ອມຕໍ່",

@@ -18,14 +18,7 @@ const renderMenu = (
   props: Partial<ComponentProps<typeof InstallPluginMenu>> = {},
   systemFeatures: ConsoleQueryTestOptions['systemFeatures'] = { enable_marketplace: true },
 ) => {
-  const onSwitchToMarketplaceTab = vi.fn()
-  return {
-    ...renderWithConsoleQuery(
-      <InstallPluginMenu onSwitchToMarketplaceTab={onSwitchToMarketplaceTab} {...props} />,
-      { systemFeatures },
-    ),
-    onSwitchToMarketplaceTab,
-  }
+  return renderWithConsoleQuery(<InstallPluginMenu {...props} />, { systemFeatures })
 }
 const openMenu = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -34,19 +27,20 @@ const openMenu = async (
   await user.click(screen.getByRole('button', { name }))
 }
 
-it('offers all enabled installation sources and switches to the marketplace', async () => {
+it('offers all enabled installation sources', async () => {
   const user = userEvent.setup()
-  const { onSwitchToMarketplaceTab } = renderMenu({ triggerLabel: 'Install' })
+  renderMenu({ triggerLabel: 'Install' })
   await openMenu(user, 'Install')
   expect(screen.getByRole('menuitem', { name: 'plugin.source.github' })).toBeInTheDocument()
   expect(screen.getByRole('menuitem', { name: 'plugin.source.local' })).toBeInTheDocument()
-  await user.click(screen.getByRole('menuitem', { name: 'plugin.source.marketplace' }))
-  expect(onSwitchToMarketplaceTab).toHaveBeenCalledOnce()
+  expect(
+    screen.queryByRole('menuitem', { name: 'plugin.source.marketplace' }),
+  ).not.toBeInTheDocument()
 })
 
 it('prevents opening the menu or selecting a file while installation is disabled', async () => {
   const user = userEvent.setup()
-  const { container, onSwitchToMarketplaceTab } = renderMenu({ disabled: true })
+  const { container } = renderMenu({ disabled: true })
   const trigger = screen.getByRole('button', { name: 'plugin.installPlugin' })
   expect(trigger).toBeDisabled()
   await user.click(trigger)
@@ -56,12 +50,10 @@ it('prevents opening the menu or selecting a file while installation is disabled
   await user.upload(input, new File(['content'], 'plugin.difypkg'))
   expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  expect(onSwitchToMarketplaceTab).not.toHaveBeenCalled()
   expect(upload).not.toHaveBeenCalled()
 })
 
-it('offers only the marketplace when custom installation is restricted', async () => {
-  const user = userEvent.setup()
+it('hides the install menu when only marketplace installation is allowed', async () => {
   renderMenu(
     {},
     {
@@ -69,10 +61,7 @@ it('offers only the marketplace when custom installation is restricted', async (
       plugin_installation_permission: { restrict_to_marketplace_only: true },
     },
   )
-  await openMenu(user)
-  expect(screen.getByRole('menuitem', { name: 'plugin.source.marketplace' })).toBeInTheDocument()
-  expect(screen.queryByRole('menuitem', { name: 'plugin.source.github' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('menuitem', { name: 'plugin.source.local' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'plugin.installPlugin' })).not.toBeInTheDocument()
 })
 
 it('opens the GitHub installer and returns to the dropdown when it is cancelled', async () => {

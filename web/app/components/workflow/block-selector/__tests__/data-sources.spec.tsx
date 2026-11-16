@@ -1,6 +1,5 @@
 import type { RagPipelineDatasourceProviderResponse } from '@dify/contracts/api/console/rag/types.gen'
 import type { ReactElement } from 'react'
-import type { useMarketplacePlugins } from '@/app/components/plugins/marketplace/query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createDatasourceProvider } from '@/app/components/rag-pipeline/__tests__/datasource-fixtures'
@@ -8,27 +7,15 @@ import { renderWithConsoleQuery } from '@/test/console/query-data'
 import { BlockEnum } from '../../types'
 import { DEFAULT_FILE_EXTENSIONS_IN_LOCAL_FILE_DATA_SOURCE } from '../constants'
 import DataSources from '../data-sources'
-import { createPlugin } from './factories'
 
-const { marketplaceQuery, language, trackEvent } = vi.hoisted(() => ({
-  marketplaceQuery: vi.fn(
-    (
-      _params?: Parameters<typeof useMarketplacePlugins>[0],
-    ): ReturnType<typeof useMarketplacePlugins> =>
-      ({ data: undefined }) as ReturnType<typeof useMarketplacePlugins>,
-  ),
+const { language, trackEvent } = vi.hoisted(() => ({
   language: { value: 'en_US' },
   trackEvent: vi.fn(),
-}))
-vi.mock('@/app/components/plugins/marketplace/query', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/app/components/plugins/marketplace/query')>()),
-  useMarketplacePlugins: marketplaceQuery,
 }))
 vi.mock('@/context/i18n', () => ({ useGetLanguage: () => language.value }))
 vi.mock('@/app/components/base/amplitude', () => ({ trackEvent }))
 
-const render = (ui: ReactElement, enableMarketplace = false) =>
-  renderWithConsoleQuery(ui, { systemFeatures: { enable_marketplace: enableMarketplace } })
+const render = (ui: ReactElement) => renderWithConsoleQuery(ui)
 
 const namedProvider = (name: string): RagPipelineDatasourceProviderResponse => {
   const provider = createDatasourceProvider()
@@ -45,7 +32,6 @@ const namedProvider = (name: string): RagPipelineDatasourceProviderResponse => {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  marketplaceQuery.mockReturnValue({ data: undefined } as ReturnType<typeof useMarketplacePlugins>)
   language.value = 'en_US'
 })
 
@@ -196,50 +182,6 @@ it('keeps flat letter navigation sorted with pinyin initials and nonalphabetic p
     '#',
   ])
   expect(providers[0]?.provider).toBe('1Source')
-})
-
-it('debounces marketplace search while datasource filtering remains immediate', async () => {
-  const provider = createDatasourceProvider()
-  const onSelect = vi.fn()
-  const { rerender } = render(
-    <DataSources searchText="" onSelect={onSelect} dataSources={[provider]} />,
-    true,
-  )
-
-  rerender(<DataSources searchText="i" onSelect={onSelect} dataSources={[provider]} />)
-  rerender(<DataSources searchText="in" onSelect={onSelect} dataSources={[provider]} />)
-  rerender(<DataSources searchText="invoice" onSelect={onSelect} dataSources={[provider]} />)
-  expect(screen.queryByRole('button', { name: 'File Source' })).not.toBeInTheDocument()
-  expect(marketplaceQuery.mock.calls.map(([params]) => params).filter(Boolean)).toEqual([])
-  await waitFor(() =>
-    expect(marketplaceQuery).toHaveBeenLastCalledWith({ query: 'invoice', category: 'datasource' }),
-  )
-})
-
-it('shows installed datasources once and keeps other marketplace results available', async () => {
-  const provider = namedProvider('source')
-  marketplaceQuery.mockReturnValue({
-    data: {
-      pages: [
-        {
-          plugins: [
-            createPlugin({ plugin_id: provider.plugin_id, label: { en_US: 'Installed Source' } }),
-            createPlugin({ plugin_id: 'dify/other', label: { en_US: 'Other Source' } }),
-          ],
-          page: 1,
-          page_size: 40,
-          total: 2,
-        },
-      ],
-      pageParams: [1],
-    },
-  } as ReturnType<typeof useMarketplacePlugins>)
-
-  render(<DataSources searchText="source" onSelect={vi.fn()} dataSources={[provider]} />, true)
-
-  expect(await screen.findByRole('button', { name: 'source' })).toBeInTheDocument()
-  expect(screen.queryByText('Installed Source')).not.toBeInTheDocument()
-  expect(screen.getByText('Other Source')).toBeInTheDocument()
 })
 
 it('keeps an expanded datasource open when the language changes its sort letter', async () => {

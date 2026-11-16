@@ -1,32 +1,20 @@
 import type { ModelProviderSummaryResponse } from '@dify/contracts/api/console/workspaces/types.gen'
 import type { FC, MouseEvent } from 'react'
 import type { ModelProvider } from '../declarations'
-import type { PluginManifestInMarket } from '@/app/components/plugins/types'
-import type { ModelProviderQuotaGetPaid } from '@/types/model-provider'
 import { cn } from '@langgenius/dify-ui/cn'
 import { Popover, PopoverContent, PopoverTrigger } from '@langgenius/dify-ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useBoolean } from 'ahooks'
 import * as React from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonRectangle } from '@/app/components/base/skeleton'
-import { PluginInstallPermissionProvider } from '@/app/components/plugins/install-plugin/components/plugin-install-permission-provider'
-import useWorkspacePluginInstallPermission from '@/app/components/plugins/install-plugin/hooks/use-workspace-plugin-install-permission'
-import InstallFromMarketplace from '@/app/components/plugins/install-plugin/install-from-marketplace'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import useTimestamp from '@/hooks/use-timestamp'
 import { consoleQuery } from '@/service/console'
-import { fetchManifestFromMarketPlace, fetchPluginInfoFromMarketPlace } from '@/service/plugins'
 import { formatNumber } from '@/utils/format'
 import { PreferredProviderTypeEnum } from '../declarations'
-import {
-  MODEL_PROVIDER_QUOTA_GET_PAID,
-  modelNameMap,
-  providerKeyToPluginId,
-  providerLogoMap,
-} from '../utils'
+import { MODEL_PROVIDER_QUOTA_GET_PAID, modelNameMap, providerLogoMap } from '../utils'
 import styles from './quota-panel.module.css'
 import { useTrialCredits } from './use-trial-credits'
 
@@ -73,11 +61,6 @@ type QuotaPanelProps = {
   providers: Array<ModelProviderSummaryResponse | ModelProvider>
 }
 
-type MarketplacePluginToInstall = {
-  manifest: PluginManifestInMarket
-  uniqueIdentifier: string
-}
-
 const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
   const { t } = useTranslation(['common', 'modelProvider'])
   const { data: deploymentEdition } = useSuspenseQuery({
@@ -109,63 +92,6 @@ const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
     [providers],
   )
   const { formatMonthDay } = useTimestamp()
-  const [selectedPlugin, setSelectedPlugin] = useState<MarketplacePluginToInstall | null>(null)
-  const [loadingPluginId, setLoadingPluginId] = useState<string | null>(null)
-  const [
-    isShowInstallModal,
-    { setTrue: showInstallFromMarketplace, setFalse: hideInstallFromMarketplace },
-  ] = useBoolean(false)
-  const { canInstallPlugin, canUpdatePlugin, currentDifyVersion } =
-    useWorkspacePluginInstallPermission()
-  const selectedPluginIdRef = useRef<string | null>(null)
-
-  const handleIconClick = useCallback(
-    async (key: ModelProviderQuotaGetPaid) => {
-      if (loadingPluginId) return
-
-      const isInstalled = providerMap.get(key)
-      if (!isInstalled && canInstallPlugin) {
-        const pluginId = providerKeyToPluginId[key]
-        const [org, name] = pluginId.split('/')
-        if (!org || !name) return
-
-        setLoadingPluginId(pluginId)
-        try {
-          const pluginInfo = await fetchPluginInfoFromMarketPlace({ org, name })
-          const uniqueIdentifier = pluginInfo.data.plugin.latest_package_identifier
-          if (!uniqueIdentifier) return
-          const manifest = await fetchManifestFromMarketPlace(uniqueIdentifier)
-          setSelectedPlugin({
-            manifest: {
-              ...manifest.data.plugin,
-              org,
-              name,
-              from: 'marketplace',
-              icon: manifest.data.plugin.icon || 'marketplace',
-            },
-            uniqueIdentifier,
-          })
-          selectedPluginIdRef.current = pluginId
-          showInstallFromMarketplace()
-        } catch {
-          // Keep the provider actionable so the user can retry the marketplace request.
-        } finally {
-          setLoadingPluginId(null)
-        }
-      }
-    },
-    [canInstallPlugin, loadingPluginId, providerMap, showInstallFromMarketplace],
-  )
-
-  useEffect(() => {
-    if (isShowInstallModal && selectedPluginIdRef.current) {
-      const isInstalled = providers.some((p) => p.provider.startsWith(selectedPluginIdRef.current!))
-      if (isInstalled) {
-        hideInstallFromMarketplace()
-        selectedPluginIdRef.current = null
-      }
-    }
-  }, [providers, isShowInstallModal, hideInstallFromMarketplace])
 
   const tipText = t(($) => $['modelProvider.card.tip'], {
     ns: 'modelProvider',
@@ -268,7 +194,6 @@ const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
               .filter(({ key }) => trialModels.includes(key))
               .map(({ key, logo }) => {
                 const providerType = providerMap.get(key)
-                const isLoadingPlugin = loadingPluginId === providerKeyToPluginId[key]
                 const isConfigured = (installedProvidersMap.get(key)?.length ?? 0) > 0
                 const tooltipText = !providerType
                   ? t(($) => $['modelProvider.card.modelNotSupported'], {
@@ -291,13 +216,7 @@ const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
                       render={
                         <button
                           type="button"
-                          aria-busy={isLoadingPlugin}
-                          aria-disabled={isLoadingPlugin}
-                          className={cn(
-                            'relative size-6 border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-state-accent-solid focus-visible:outline-hidden',
-                            !providerType && canInstallPlugin && 'cursor-pointer hover:opacity-80',
-                          )}
-                          onClick={() => handleIconClick(key)}
+                          className="relative size-6 border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-state-accent-solid focus-visible:outline-hidden"
                         >
                           {'image' in logo ? (
                             <img
@@ -314,12 +233,6 @@ const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
                               className={cn(logo.iconClassName, 'size-6 rounded-lg')}
                             />
                           )}
-                          {isLoadingPlugin && (
-                            <span
-                              aria-hidden
-                              className="absolute inset-1 i-ri-loader-2-line animate-spin text-text-accent"
-                            />
-                          )}
                           {!providerType && (
                             <div className="absolute inset-0 rounded-lg border-[0.5px] border-components-panel-border-subtle bg-background-default-dodge opacity-30" />
                           )}
@@ -333,20 +246,6 @@ const QuotaPanel: FC<QuotaPanelProps> = ({ providers }) => {
           </div>
         </div>
       </div>
-      {isShowInstallModal && selectedPlugin && canInstallPlugin && (
-        <PluginInstallPermissionProvider
-          canInstallPlugin={canInstallPlugin}
-          canUpdatePlugin={canUpdatePlugin}
-          currentDifyVersion={currentDifyVersion}
-        >
-          <InstallFromMarketplace
-            manifest={selectedPlugin.manifest}
-            uniqueIdentifier={selectedPlugin.uniqueIdentifier}
-            onClose={hideInstallFromMarketplace}
-            onSuccess={hideInstallFromMarketplace}
-          />
-        </PluginInstallPermissionProvider>
-      )}
     </div>
   )
 }

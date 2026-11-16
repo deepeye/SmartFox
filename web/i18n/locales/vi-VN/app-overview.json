@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "cách",
   "overview.appInfo.customize.way1.name": "Fork mã nguồn phía client, sửa đổi và triển khai lên Vercel (khuyến nghị)",
   "overview.appInfo.customize.way1.step1": "Fork mã nguồn phía client và sửa đổi",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Nhấp vào đây để fork mã nguồn vào tài khoản GitHub của bạn và sửa đổi",
   "overview.appInfo.customize.way1.step2": "Triển khai lên Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Nhập kho lưu trữ",

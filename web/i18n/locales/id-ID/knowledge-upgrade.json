@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” kini menjadi basis pengetahuan Agent",
   "upgrade.completeTitle": "Peningkatan selesai",
-  "upgrade.contactSupport": "Hubungi Dukungan",
   "upgrade.dialogAvailability": "Setelah peningkatan, <strong>basis pengetahuan klasik dan basis pengetahuan Agent tetap dapat digunakan</strong>",
   "upgrade.dialogDescription": "Tindakan ini meningkatkan <legacy>basis pengetahuan klasik</legacy> menjadi <new>basis pengetahuan Agent</new> beserta dokumen dan pengaturan yang relevan. Anda akan diarahkan ke basis pengetahuan Agent secara otomatis.",
   "upgrade.dialogDuration": "Memerlukan beberapa menit hingga beberapa jam, tergantung ukurannya. Progres ditampilkan pada kartu basis pengetahuan",

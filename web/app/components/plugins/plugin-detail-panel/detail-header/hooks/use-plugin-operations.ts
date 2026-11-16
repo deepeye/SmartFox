@@ -9,7 +9,6 @@ import useRefreshPluginList from '@/app/components/plugins/install-plugin/hooks/
 import { useModalContext } from '@/context/modal-context'
 import { consoleQuery } from '@/service/console'
 import { useInvalidateCheckInstalled } from '@/service/use-plugins'
-import { PluginSource } from '../../../types'
 import { checkGitHubPluginUpdate } from '../../../update-plugin/check-github-update'
 
 type UsePluginOperationsParams = {
@@ -22,7 +21,6 @@ type UsePluginOperationsParams = {
 
 type UsePluginOperationsReturn = {
   handleUpdate: () => Promise<void>
-  handleUpdatedFromMarketplace: () => Promise<void>
   handleDelete: () => void
   deleting: boolean
 }
@@ -38,7 +36,6 @@ export const usePluginOperations = ({
   const { refreshPluginList } = useRefreshPluginList()
   const invalidateCheckInstalled = useInvalidateCheckInstalled()
 
-  const isFromMarketplace = detail.source === PluginSource.marketplace
   const { id, plugin_id } = detail
   const { category, name } = detail.declaration || detail
   const handlePluginUpdated = useCallback(
@@ -52,20 +49,8 @@ export const usePluginOperations = ({
   const handleUpdate = useCallback(async () => {
     if (!canUpdatePlugin) return
 
-    if (isFromMarketplace) {
-      modalStates.showUpdateModal()
-      return
-    }
-
     await checkGitHubPluginUpdate(detail, setShowUpdatePluginModal, handlePluginUpdated)
-  }, [
-    canUpdatePlugin,
-    isFromMarketplace,
-    setShowUpdatePluginModal,
-    detail,
-    handlePluginUpdated,
-    modalStates,
-  ])
+  }, [canUpdatePlugin, setShowUpdatePluginModal, detail, handlePluginUpdated])
 
   const remove = useMutation(
     consoleQuery.workspaces.current.plugin.uninstall.post.mutationOptions({
@@ -85,7 +70,6 @@ export const usePluginOperations = ({
 
   return {
     handleUpdate,
-    handleUpdatedFromMarketplace: handlePluginUpdated,
     handleDelete,
     deleting: remove.isPending,
   }

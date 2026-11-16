@@ -26,8 +26,6 @@
   "account.delete": "删除账户",
   "account.deleteLabel": "请输入您的邮箱以确认",
   "account.deletePlaceholder": "输入您的邮箱...",
-  "account.deletePrivacyLink": "隐私政策",
-  "account.deletePrivacyLinkTip": "有关我们如何处理您的数据的更多信息，请参阅我们的",
   "account.deleteSuccessTip": "删除账户需要一些时间。完成后，我们会通过邮件通知您。",
   "account.deleteTip": "请注意，一旦确认，作为任何空间的所有者，您的空间将被安排进入永久删除队列，您的所有用户数据也将被排入永久删除队列。",
   "account.editName": "编辑名字",

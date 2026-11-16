@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Ditambahkan",
   "nodes.humanInput.deliveryMethod.contactTip1": "Tidak ada metode pengiriman yang Anda butuhkan?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Beritahu kami di <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Semua anggota ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Isi",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Isi harus mengandung {{field}}",

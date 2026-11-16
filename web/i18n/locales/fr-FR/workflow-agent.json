@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Cliquez pour voir le schéma des paramètres",
   "nodes.agent.installPlugin.cancel": "Annuler",
-  "nodes.agent.installPlugin.changelog": "Journal des modifications",
   "nodes.agent.installPlugin.desc": "Vous êtes sur le point d’installer l’intégration suivante",
   "nodes.agent.installPlugin.install": "Installer",
   "nodes.agent.installPlugin.title": "Installer l’intégration",

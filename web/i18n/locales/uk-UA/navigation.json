@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Робочий потік як інструмент",
-  "mainNav.help.creatorCenter": "Центр авторів",
-  "mainNav.help.docs": "Документація",
   "mainNav.help.learnDify": "Вивчити Dify",
   "mainNav.help.openMenu": "Відкрити меню довідки",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Деталі програми",
   "menus.apps": "Студія",
   "menus.datasets": "Знання",
-  "menus.exploreMarketplace": "Дізнайтеся більше про Marketplace",
   "menus.plugins": "Інтеграції",
   "menus.status": "бета",
   "menus.tools": "Інструменти",

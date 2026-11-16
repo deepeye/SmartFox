@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "คลิกเพื่อดูโครงร่างพารามิเตอร์",
   "nodes.agent.installPlugin.cancel": "ยกเลิก",
-  "nodes.agent.installPlugin.changelog": "บันทึกการเปลี่ยนแปลง",
   "nodes.agent.installPlugin.desc": "กำลังจะติดตั้งการผสานรวมต่อไปนี้",
   "nodes.agent.installPlugin.install": "ติดตั้ง",
   "nodes.agent.installPlugin.title": "ติดตั้งการผสานรวม",

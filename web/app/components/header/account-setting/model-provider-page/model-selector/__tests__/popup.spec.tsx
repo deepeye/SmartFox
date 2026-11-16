@@ -17,7 +17,6 @@ import {
   createProviderSummaryFixture,
 } from '@/test/console/model-provider'
 import { createConsoleQueryClient, renderWithConsoleQuery } from '@/test/console/query-data'
-import { createDeferred } from '@/test/deferred'
 import { ModelProviderQuotaGetPaid } from '@/types/model-provider'
 import { ModelFeatureEnum } from '../../declarations'
 import Popup from '../popup'
@@ -72,7 +71,6 @@ type HarnessProps = Omit<PopupProps, 'inputValue' | 'onInputValueChange'>
 const OPENAI = ModelProviderQuotaGetPaid.OPENAI
 const ANTHROPIC = ModelProviderQuotaGetPaid.ANTHROPIC
 const packageId = 'langgenius/openai:1.0.0@hash'
-const installButton = () => screen.getByRole('button', { name: /selector.install OpenAI$/ })
 const searchInput = () => screen.getByRole('searchbox', { name: 'modelProvider.form.searchModel' })
 const model = (name: string, overrides: Partial<ProviderModelWithStatusEntity> = {}) =>
   createCatalogModelFixture({
@@ -495,22 +493,16 @@ describe('workspace credits and marketplace availability', () => {
       await setup(
         { modelList: [] },
         {
-          marketplace: true,
           summary: installedSummary(),
           credits: { is_exhausted: exhausted, remaining_credits: exhausted ? 0 : 100 },
         },
       )
       expect(screen.queryByRole('region', { name: 'OpenAI' }) !== null).toBe(!exhausted)
-      expect(
-        screen.queryByRole('button', { name: /selector.install OpenAI$/ }),
-      ).not.toBeInTheDocument()
-      expect(
-        screen.getByRole('button', { name: /selector.install Anthropic$/ }),
-      ).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /selector.install/ })).not.toBeInTheDocument()
     },
   )
 
-  it('keeps marketplace installation hidden when disabled by the deployment', async () => {
+  it('does not render marketplace installation controls', async () => {
     await setup()
     expect(screen.queryByRole('button', { name: /selector.install/ })).not.toBeInTheDocument()
     expect(
@@ -518,101 +510,6 @@ describe('workspace credits and marketplace availability', () => {
     ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'gpt-4' })).toBeInTheDocument()
   })
-
-  it('keeps marketplace discovery available without installation permission', async () => {
-    await setup({ modelList: [] }, { marketplace: true, installPermission: false })
-    expect(screen.queryByRole('button', { name: /selector.install/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /discoverMoreInMarketplace/ })).toHaveAttribute(
-      'href',
-      expect.stringMatching(/\/plugins\/model\?theme=light$/),
-    )
-  })
-})
-
-describe('installation through real polling and invalidation', () => {
-  it('refreshes the provider catalog after installation and removes the installed marketplace entry', async () => {
-    const { user } = await setup({ modelList: [] }, { marketplace: true })
-    api.summary.mockResolvedValue(installedSummary())
-    api.catalog.mockClear()
-    await user.click(installButton())
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: /selector.install OpenAI$/ }),
-      ).not.toBeInTheDocument(),
-    )
-    expect(await screen.findByRole('region', { name: 'OpenAI' })).toBeInTheDocument()
-    expect(api.lookup).toHaveBeenCalledExactlyOnceWith({ org: 'langgenius', name: 'openai' })
-    expect(api.install).toHaveBeenCalledWith({ body: { plugin_unique_identifiers: [packageId] } })
-    expect(api.catalog).toHaveBeenCalledWith({ params: { model_type: 'llm' } })
-  })
-
-  it('allows retry after the install request fails without refreshing providers prematurely', async () => {
-    const { user } = await setup({ modelList: [] }, { marketplace: true })
-    api.install.mockRejectedValueOnce(new Error('Unavailable'))
-    await user.click(installButton())
-    await waitFor(() => expect(installButton()).toBeEnabled())
-    expect(api.summary).not.toHaveBeenCalled()
-    api.summary.mockResolvedValue(installedSummary())
-    await user.click(installButton())
-    await screen.findByRole('region', { name: 'OpenAI' })
-    expect(api.install).toHaveBeenCalledTimes(2)
-  })
-
-  it('blocks another install while polling and refreshes only after a successful task', async () => {
-    const pending = createDeferred<Awaited<ReturnType<typeof api.task>>>()
-    const { user } = await setup({ modelList: [] }, { marketplace: true })
-    api.install.mockResolvedValue({ all_installed: false, task_id: 'install-task' })
-    api.task.mockReturnValue(pending.promise)
-    await user.click(installButton())
-    await waitFor(() =>
-      expect(api.task).toHaveBeenCalledExactlyOnceWith({ params: { task_id: 'install-task' } }),
-    )
-    expect(screen.getByRole('button', { name: /installing OpenAI$/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    await user.click(screen.getByRole('button', { name: /selector.install Anthropic$/ }))
-    expect(api.install).toHaveBeenCalledTimes(1)
-    expect(api.summary).not.toHaveBeenCalled()
-    api.summary.mockResolvedValue(installedSummary())
-    await act(async () => pending.resolve(taskResponse('success')))
-    expect(await screen.findByRole('region', { name: 'OpenAI' })).toBeInTheDocument()
-  })
-
-  it('allows retry after a failed task without refreshing the provider catalog', async () => {
-    const { user } = await setup({ modelList: [] }, { marketplace: true })
-    api.install.mockResolvedValue({ all_installed: false, task_id: 'install-task' })
-    api.task.mockResolvedValue(taskResponse('failed'))
-    api.catalog.mockClear()
-    await user.click(installButton())
-    await waitFor(() => expect(api.task).toHaveBeenCalled())
-    await waitFor(() => expect(installButton()).toBeEnabled())
-    expect(api.summary).not.toHaveBeenCalled()
-    expect(api.catalog).not.toHaveBeenCalled()
-    api.task.mockResolvedValue(taskResponse('success'))
-    api.summary.mockResolvedValue(installedSummary())
-    await user.click(installButton())
-    expect(await screen.findByRole('region', { name: 'OpenAI' })).toBeInTheDocument()
-  })
-
-  it.each(['lookup failure', 'missing package'])(
-    'recovers from %s without starting installation',
-    async (failure) => {
-      const { user } = await setup({ modelList: [] }, { marketplace: true })
-      if (failure === 'lookup failure') api.lookup.mockRejectedValue(new Error('Not found'))
-      else
-        api.lookup.mockResolvedValue({
-          data: {
-            plugin: { category: 'model', latest_package_identifier: '', latest_version: '1.0.0' },
-            version: { version: '1.0.0' },
-          },
-        })
-      await user.click(installButton())
-      await waitFor(() => expect(installButton()).toBeEnabled())
-      expect(api.install).not.toHaveBeenCalled()
-      expect(api.summary).not.toHaveBeenCalled()
-    },
-  )
 })
 
 describe('credentials in the model selector', () => {

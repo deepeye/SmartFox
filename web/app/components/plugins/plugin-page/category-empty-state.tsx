@@ -1,7 +1,6 @@
 import type { EmbeddedMarketplaceCategory } from './category-marketplace'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { STEP_BY_STEP_TOUR_TARGETS } from '@/app/components/step-by-step-tour/target-registry'
-import { getCategoryMarketplaceId } from './category-marketplace'
 
 const categoryConfig = {
   trigger: {
@@ -26,13 +25,7 @@ const categoryConfig = {
 
 type Category = keyof typeof categoryConfig
 
-const CategoryEmptyState = ({
-  category,
-  showMarketplaceLink,
-}: {
-  category: EmbeddedMarketplaceCategory
-  showMarketplaceLink: boolean
-}) => {
+const CategoryEmptyState = ({ category }: { category: EmbeddedMarketplaceCategory }) => {
   const { t } = useTranslation(['plugin'])
   const config = categoryConfig[category as Category]
 
@@ -49,25 +42,6 @@ const CategoryEmptyState = ({
       <div className="mt-2 system-sm-medium text-text-secondary">
         {t(($) => $[config.textKey], { ns: 'plugin' })}
       </div>
-      {showMarketplaceLink && (
-        <p className="mt-1 system-xs-regular text-text-tertiary">
-          <Trans
-            components={{
-              marketplace: (
-                <a
-                  className="system-xs-medium text-text-accent hover:underline"
-                  href={`#${getCategoryMarketplaceId(category)}`}
-                >
-                  {t(($) => $['marketplace.difyMarketplace'], { ns: 'plugin' })}
-                </a>
-              ),
-            }}
-            i18nKey={($) => $['list.emptyInstallFromMarketplace']}
-            ns="plugin"
-            values={{ category: t(($) => $[config.categoryKey], { ns: 'plugin' }) }}
-          />
-        </p>
-      )}
     </div>
   )
 }

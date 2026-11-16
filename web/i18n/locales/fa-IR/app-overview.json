@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "راه",
   "overview.appInfo.customize.way1.name": "کلاینت را شاخه کنید، آن را تغییر دهید و در Vercel مستقر کنید (توصیه می‌شود)",
   "overview.appInfo.customize.way1.step1": "کلاینت را شاخه کنید و آن را تغییر دهید",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "برای شاخه کردن کد منبع به حساب GitHub خود و تغییر کد اینجا کلیک کنید",
   "overview.appInfo.customize.way1.step2": "استقرار در Vercel",
   "overview.appInfo.customize.way1.step2Operation": "وارد کردن مخزن",

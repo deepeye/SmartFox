@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "yol",
   "overview.appInfo.customize.way1.name": "İstemci kodunu forklayarak değiştirin ve Vercel'e dağıtın (önerilen)",
   "overview.appInfo.customize.way1.step1": "İstemci kodunu forklayarak değiştirin",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Kaynak kodunu GitHub hesabınıza forklayarak değiştirmek için buraya tıklayın",
   "overview.appInfo.customize.way1.step2": "Vercel'e dağıtın",
   "overview.appInfo.customize.way1.step2Operation": "Depo içe aktar",

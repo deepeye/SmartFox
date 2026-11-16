@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "추가됨",
   "nodes.humanInput.deliveryMethod.contactTip1": "필요한 전달 방법이 없으신가요?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "<email>support@dify.ai</email>로 알려주세요.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "모든 멤버({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "본문",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "본문은 {{field}}을(를) 포함해야 합니다",

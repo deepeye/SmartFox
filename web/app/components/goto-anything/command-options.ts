@@ -39,7 +39,6 @@ const commandPresentation = {
 const scopeRoutes = {
   '@app': 'apps',
   '@knowledge': 'datasets',
-  '@plugin': 'marketplace',
   '@skill': 'skills',
   '@agents': 'roster',
 } as const
@@ -72,7 +71,6 @@ export function useCommandOptions(
   const scopeTitles = {
     '@app': t(($) => $['gotoAnything.groups.apps'], { ns: 'app' }),
     '@knowledge': t(($) => $['gotoAnything.groups.knowledgeBases'], { ns: 'app' }),
-    '@plugin': t(($) => $['gotoAnything.groups.plugins'], { ns: 'app' }),
     '@node': t(($) => $['gotoAnything.groups.workflowNodes'], { ns: 'app' }),
     '@skill': t(($) => $['skillManagement.title'], { ns: 'skill' }),
     '@agents': t(($) => $['roster.title'], { ns: 'agentRoster' }),

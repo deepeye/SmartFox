@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” artık bir Agent bilgi tabanı",
   "upgrade.completeTitle": "Yükseltme tamamlandı",
-  "upgrade.contactSupport": "Destekle İletişime Geç",
   "upgrade.dialogAvailability": "Yükseltmeden sonra <strong>hem klasik bilgi tabanı hem de Agent bilgi tabanı kullanılabilir olmaya devam eder</strong>",
   "upgrade.dialogDescription": "Bu işlem, belgeleri ve ilgili ayarları koruyarak <legacy>klasik bilgi tabanını</legacy> <new>Agent bilgi tabanına</new> yükseltir. Ardından otomatik olarak Agent bilgi tabanına yönlendirilirsiniz.",
   "upgrade.dialogDuration": "Boyuta bağlı olarak birkaç dakika ile birkaç saat sürer. İlerleme bilgi tabanı kartında gösterilir",

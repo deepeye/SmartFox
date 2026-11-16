@@ -30,10 +30,6 @@ vi.mock('@/service/console', async (importOriginal) => {
   }
 })
 
-vi.mock('@/app/components/plugins/marketplace/query', () => ({
-  useMarketplacePlugins: () => ({ data: undefined }),
-}))
-
 const renderWithReactFlow = (nodes: Array<ReturnType<typeof createNode>> = [], readonly = false) =>
   renderWorkflowFlowComponent(
     <>

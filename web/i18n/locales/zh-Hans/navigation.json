@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "工作流作为工具",
-  "mainNav.help.creatorCenter": "创作者中心",
-  "mainNav.help.docs": "文档",
   "mainNav.help.learnDify": "教程",
   "mainNav.help.openMenu": "打开帮助菜单",
   "mainNav.help.stepByStepTour": "分步引导",
@@ -24,7 +22,6 @@
   "menus.appDetail": "应用详情",
   "menus.apps": "工作室",
   "menus.datasets": "知识库",
-  "menus.exploreMarketplace": "探索 Marketplace",
   "menus.plugins": "集成",
   "menus.status": "beta",
   "menus.tools": "工具",

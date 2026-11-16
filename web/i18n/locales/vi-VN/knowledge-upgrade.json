@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” hiện là cơ sở tri thức Agent",
   "upgrade.completeTitle": "Nâng cấp hoàn tất",
-  "upgrade.contactSupport": "Liên hệ hỗ trợ",
   "upgrade.dialogAvailability": "Sau khi nâng cấp, <strong>cả cơ sở tri thức truyền thống và cơ sở tri thức Agent đều tiếp tục sử dụng được</strong>",
   "upgrade.dialogDescription": "Thao tác này nâng cấp <legacy>cơ sở tri thức truyền thống</legacy> thành <new>cơ sở tri thức Agent</new>, giữ nguyên tài liệu và các cài đặt liên quan. Bạn sẽ được tự động chuyển đến cơ sở tri thức Agent.",
   "upgrade.dialogDuration": "Mất từ vài phút đến vài giờ, tùy kích thước. Tiến trình được hiển thị trên thẻ cơ sở tri thức",

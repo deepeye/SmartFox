@@ -1,23 +1,11 @@
-import type { PluginInfoFromMarketPlace } from '@dify/contracts/marketplace'
 import type { PluginStatus } from '@/app/components/plugins/types'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  PermissionType,
-  PluginCategoryEnum,
-  PluginSource,
-  TaskStatus,
-} from '@/app/components/plugins/types'
-import { fetchPluginInfoFromMarketPlace } from '@/service/plugins'
+import { PermissionType, PluginSource, TaskStatus } from '@/app/components/plugins/types'
 import { renderWithConsoleQuery } from '@/test/console/query-data'
-import { createPluginDeclarationFixture } from '@/test/fixtures/plugin'
 import ErrorPluginItem from '../error-plugin-item'
 
-const { install, refresh } = vi.hoisted(() => ({ install: vi.fn(), refresh: vi.fn() }))
-vi.mock('@/service/plugins', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/service/plugins')>()),
-  fetchPluginInfoFromMarketPlace: vi.fn(),
-}))
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('@/app/components/plugins/install-plugin/hooks/use-refresh-plugin-list', () => ({
   default: () => ({ refreshPluginList: refresh }),
 }))
@@ -33,10 +21,6 @@ vi.mock('@/service/console', async (importOriginal) => {
         debug_permission: PermissionType.everyone,
       }),
       'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
-      'workspaces.current.plugin.marketplace.pkg.get': async () => ({
-        manifest: createPluginDeclarationFixture(),
-      }),
-      'workspaces.current.plugin.install.marketplace.post': install,
     }),
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
       'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
@@ -54,21 +38,7 @@ vi.mock(
   }),
 )
 
-const mockFetch = vi.mocked(fetchPluginInfoFromMarketPlace)
 const mockGetIconUrl = vi.fn((icon: string) => `https://icons/${icon}`)
-
-function createMarketplaceResponse(identifier: string, version: string) {
-  return {
-    data: {
-      plugin: {
-        category: PluginCategoryEnum.tool,
-        latest_package_identifier: identifier,
-        latest_version: version,
-      } satisfies PluginInfoFromMarketPlace,
-      version: { version },
-    },
-  }
-}
 
 const createPlugin = (overrides: Partial<PluginStatus> = {}): PluginStatus => ({
   plugin_unique_identifier: 'org/plugin:1.0.0',
@@ -92,20 +62,16 @@ describe('ErrorPluginItem', () => {
         language="en_US"
         onClear={onClear}
       />,
-      { systemFeatures: { enable_marketplace: true } },
     )
     return { onClear }
   }
-  const retry = () => screen.getByRole('button', { name: 'plugin.task.installFromMarketplace' })
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockFetch.mockResolvedValue(createMarketplaceResponse('org/plugin:2.0.0', '2.0.0'))
-    install.mockResolvedValue({ all_installed: true, task_id: '' })
   })
 
   it.each([
-    [PluginSource.marketplace, 'org/plugin', 'marketplace', 'plugin.task.installFromMarketplace'],
+    [PluginSource.marketplace, 'org/plugin', 'unknown', null],
     [PluginSource.github, 'org/plugin', 'github', 'plugin.task.installFromGithub'],
     [
       PluginSource.github,
@@ -133,57 +99,8 @@ describe('ErrorPluginItem', () => {
     const user = userEvent.setup()
     const { onClear } = renderError({ message: 'Custom error occurred' })
     expect(screen.getByText('Custom error occurred')).toBeInTheDocument()
-    expect(screen.queryByText('plugin.task.errorMsg.marketplace')).not.toBeInTheDocument()
+    expect(screen.queryByText('plugin.task.errorMsg.unknown')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear Test Plugin' }))
     expect(onClear).toHaveBeenCalledOnce()
-  })
-
-  it('opens the latest marketplace version and cancels without clearing the error', async () => {
-    const user = userEvent.setup()
-    const { onClear } = renderError()
-    await user.click(retry())
-    await screen.findByRole('dialog', { name: 'plugin.installModal.installPlugin' })
-    expect(mockFetch).toHaveBeenCalledExactlyOnceWith({ org: 'org', name: 'plugin' })
-    expect(screen.getByText('2.0.0')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'common.operation.cancel' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(onClear).not.toHaveBeenCalled()
-    expect(install).not.toHaveBeenCalled()
-  })
-
-  it('installs the latest version before clearing the completed error item', async () => {
-    const user = userEvent.setup()
-    const { onClear } = renderError()
-    await user.click(retry())
-    await user.click(await screen.findByRole('button', { name: 'plugin.installModal.install' }))
-    await screen.findByRole('dialog', { name: 'plugin.installModal.installedSuccessfully' })
-    expect(install).toHaveBeenCalledExactlyOnceWith({
-      body: { plugin_unique_identifiers: ['org/plugin:2.0.0'] },
-    })
-    expect(onClear).not.toHaveBeenCalled()
-    await user.click(screen.getByText('common.operation.close'))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(onClear).toHaveBeenCalledOnce()
-  })
-
-  it('keeps the failed task retryable after a marketplace lookup failure', async () => {
-    const user = userEvent.setup()
-    mockFetch.mockRejectedValueOnce(new Error('Network error'))
-    const { onClear } = renderError()
-    await user.click(retry())
-    await waitFor(() => expect(retry()).toBeEnabled())
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(onClear).not.toHaveBeenCalled()
-    await user.click(retry())
-    await screen.findByRole('dialog', { name: 'plugin.installModal.installPlugin' })
-    expect(mockFetch).toHaveBeenCalledTimes(2)
-  })
-
-  it('does not request an invalid marketplace identifier', async () => {
-    const user = userEvent.setup()
-    renderError({ plugin_id: 'single-part' })
-    await user.click(retry())
-    expect(mockFetch).not.toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

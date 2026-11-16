@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Натисніть, щоб переглянути схему параметрів",
   "nodes.agent.installPlugin.cancel": "Скасувати",
-  "nodes.agent.installPlugin.changelog": "Журнал змін",
   "nodes.agent.installPlugin.desc": "Буде встановлено наступну інтеграцію",
   "nodes.agent.installPlugin.install": "Інсталювати",
   "nodes.agent.installPlugin.title": "Встановити інтеграцію",

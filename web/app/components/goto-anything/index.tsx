@@ -1,6 +1,5 @@
 'use client'
 
-import type { Plugin } from '../plugins/types'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@langgenius/dify-ui/dialog'
 import {
   Drawer,
@@ -16,9 +15,6 @@ import { useMediaQuery } from '@langgenius/dify-ui/use-media-query'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PluginInstallPermissionProvider } from '../plugins/install-plugin/components/plugin-install-permission-provider'
-import useWorkspacePluginInstallPermission from '../plugins/install-plugin/hooks/use-workspace-plugin-install-permission'
-import InstallFromMarketplace from '../plugins/install-plugin/install-from-marketplace'
 import { gotoAnythingDialogHandle, gotoAnythingDrawerHandle } from './handles'
 import { GOTO_ANYTHING_HOTKEY } from './hotkeys'
 import { SearchSession } from './search-session'
@@ -34,8 +30,6 @@ export function GotoAnything() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const isAtLeastMd = useMediaQuery('(width >= 48rem)', {})
   if (isAtLeastMd && drawerOpen) setDrawerOpen(false)
-  const [activePlugin, setActivePlugin] = useState<Plugin>()
-  const { canInstallPlugin, currentDifyVersion } = useWorkspacePluginInstallPermission()
   const dialogInputRef = useRef<HTMLInputElement>(null)
   const drawerInputRef = useRef<HTMLInputElement>(null)
 
@@ -77,12 +71,7 @@ export function GotoAnything() {
           backdropProps={{ className: 'bg-background-overlay-alt data-open:transition-none' }}
         >
           <DialogTitle className="sr-only">{searchTitle}</DialogTitle>
-          <SearchSession
-            surface="dialog"
-            inputRef={dialogInputRef}
-            onClose={closeSearch}
-            onInstallPlugin={setActivePlugin}
-          />
+          <SearchSession surface="dialog" inputRef={dialogInputRef} onClose={closeSearch} />
           <DialogClose tabIndex={-1} className="sr-only">
             {closeLabel}
           </DialogClose>
@@ -104,12 +93,7 @@ export function GotoAnything() {
                 className="h-[min(85dvh,calc(100dvh-3.5rem))]"
               >
                 <DrawerTitle className="sr-only">{searchTitle}</DrawerTitle>
-                <SearchSession
-                  surface="drawer"
-                  inputRef={drawerInputRef}
-                  onClose={closeSearch}
-                  onInstallPlugin={setActivePlugin}
-                />
+                <SearchSession surface="drawer" inputRef={drawerInputRef} onClose={closeSearch} />
                 <DrawerClose tabIndex={-1} className="sr-only">
                   {closeLabel}
                 </DrawerClose>
@@ -118,20 +102,6 @@ export function GotoAnything() {
           </DrawerPortal>
         </DrawerVirtualKeyboardProvider>
       </Drawer>
-
-      {activePlugin && canInstallPlugin && (
-        <PluginInstallPermissionProvider
-          canInstallPlugin={canInstallPlugin}
-          currentDifyVersion={currentDifyVersion}
-        >
-          <InstallFromMarketplace
-            manifest={activePlugin}
-            uniqueIdentifier={activePlugin.latest_package_identifier}
-            onClose={() => setActivePlugin(undefined)}
-            onSuccess={() => setActivePlugin(undefined)}
-          />
-        </PluginInstallPermissionProvider>
-      )}
     </>
   )
 }

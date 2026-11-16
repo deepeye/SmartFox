@@ -1,7 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
-import { consoleQuery } from '@/service/console'
 import { renderWithConsoleQuery } from '@/test/console/query-data'
 import { createToolProviderFixture } from '@/test/console/tool-provider-fixture'
 import { createTestWorkflowStore } from '../../__tests__/workflow-test-env'
@@ -12,7 +11,6 @@ import { TabType } from '../types'
 const render = (ui: React.ReactElement) =>
   renderWithConsoleQuery(
     <WorkflowContext.Provider value={createTestWorkflowStore()}>{ui}</WorkflowContext.Provider>,
-    { systemFeatures: { enable_marketplace: true } },
   )
 
 const { mockToolsState } = vi.hoisted(() => ({
@@ -24,13 +22,6 @@ const { mockToolsState } = vi.hoisted(() => ({
     workflowTools: [] as Array<{ icon: string | Record<string, string>; name: string }> | undefined,
     mcpTools: [] as Array<{ icon: string | Record<string, string>; name: string }> | undefined,
   },
-}))
-
-vi.mock('@/service/use-plugins', () => ({
-  useFeaturedToolsRecommendations: () => ({
-    plugins: [],
-    isLoading: false,
-  }),
 }))
 
 vi.mock('@/service/console', async (importOriginal) => {
@@ -67,18 +58,12 @@ vi.mock('../data-sources', () => ({
 vi.mock('../tool-browser', () => ({
   default: (props: {
     buildInTools: Array<{ icon: string | Record<string, string>; name: string }>
-    showFeatured: boolean
-    featuredLoading: boolean
-    onFeaturedInstallSuccess: () => Promise<void>
   }) => (
     <div>
       tools-content
       {props.buildInTools.map((tool) => (
         <span key={tool.name}>{typeof tool.icon === 'string' ? tool.icon : 'object-icon'}</span>
       ))}
-      <span>{props.showFeatured ? 'featured-on' : 'featured-off'}</span>
-      <span>{props.featuredLoading ? 'featured-loading' : 'featured-idle'}</span>
-      <button onClick={() => props.onFeaturedInstallSuccess()}>Install featured tool</button>
     </div>
   ),
 }))
@@ -223,23 +208,11 @@ describe('Tabs', () => {
     expect(screen.getByRole('searchbox', { name: 'plugin.searchTools' })).toHaveValue('slack')
   })
 
-  it('should force start content to render and invalidate built-in tools after featured installs', async () => {
-    const user = userEvent.setup()
+  it('should render tools content with built-in tools from the store', async () => {
+    render(<BlockSelectorPanels {...baseProps} defaultTab={TabType.Tools} />)
 
-    const { queryClient } = render(
-      <BlockSelectorPanels {...baseProps} defaultTab={TabType.Tools} />,
-    )
-    const builtInToolsKey = consoleQuery.workspaces.current.tools.builtin.get.queryKey()
-    queryClient.setQueryData(builtInToolsKey, [])
-
-    mockToolsState.buildInTools = [
-      createToolProviderFixture({ name: 'installed-tool', icon: '/installed-tool.svg' }),
-    ]
-    await user.click(screen.getByRole('button', { name: 'Install featured tool' }))
-
-    expect(screen.getByText('tools-content'))!.toBeInTheDocument()
-    expect(await screen.findByText('/console/installed-tool.svg')).toBeInTheDocument()
-    expect(queryClient.getQueryData(builtInToolsKey)).toEqual(mockToolsState.buildInTools)
+    expect(await screen.findByText('tools-content')).toBeInTheDocument()
+    expect(await screen.findByText('/console/tool.svg')).toBeInTheDocument()
   })
 
   it('should compose start content directly without tab semantics in standalone mode', () => {

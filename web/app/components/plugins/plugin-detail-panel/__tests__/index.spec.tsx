@@ -20,7 +20,6 @@ import PluginDetailPanel from '../index'
 
 const api = vi.hoisted(() => ({
   uninstall: vi.fn<typeof consoleClient.workspaces.current.plugin.uninstall.post>(),
-  upgrade: vi.fn<typeof consoleClient.workspaces.current.plugin.upgrade.marketplace.post>(),
   tools:
     vi.fn<
       typeof import('@/service/console').consoleClient.workspaces.current.toolProvider.builtin.byProvider.tools.get
@@ -59,7 +58,6 @@ vi.mock('@/service/console', async (importOriginal) => {
       'workspaces.current.toolProvider.builtin.byProvider.tools.get': api.tools,
     }),
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
-      'workspaces.current.plugin.upgrade.marketplace.post': api.upgrade,
       'workspaces.current.toolProvider.builtin.byProvider.tools.get': api.tools,
       'workspaces.current.triggerProvider.byProvider.info.get': api.trigger,
       'workspaces.current.triggerProvider.byProvider.subscriptions.list.get': api.subscriptions,
@@ -171,7 +169,6 @@ const render = createNuqsTestRenderer((ui: ReactElement) => {
   return renderWithConsoleQuery(ui, {
     queryClient,
     workspacePermissionKeys: ['credential.use', 'credential.manage'],
-    systemFeatures: { enable_marketplace: true },
   })
 })
 const onUpdate = vi.fn()
@@ -199,7 +196,6 @@ async function openRemoval(user: ReturnType<typeof userEvent.setup>) {
 
 beforeEach(() => {
   api.uninstall.mockReset().mockResolvedValue({ success: true })
-  api.upgrade.mockReset().mockResolvedValue({ all_installed: true, task_id: '' })
   api.tools.mockReset().mockResolvedValue([tool])
   api.providers.mockReset().mockResolvedValue([provider])
   api.trigger.mockReset().mockImplementation(async ({ params }) => triggerProvider(params.provider))
@@ -242,55 +238,19 @@ it('loads the selected tool provider, opens its real read-only settings, and pre
   expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
 })
 
-it('links to the plugin marketplace entry and closes the panel from its header', async () => {
+it('closes the panel from its header without exposing a Marketplace detail link', async () => {
   const user = userEvent.setup()
   render(<Panel />)
   await user.click(screen.getByRole('button', { name: 'plugin.detailPanel.operation.moreActions' }))
-  const link = await screen.findByRole('menuitem', {
-    name: 'plugin.detailPanel.operation.viewDetail',
-  })
-  expect(new URL(link.getAttribute('href')!, 'https://marketplace.example.test').pathname).toBe(
-    '/plugins/test-author/test-plugin',
-  )
+  expect(
+    await screen.findByRole('menuitem', { name: 'plugin.detailPanel.operation.remove' }),
+  ).toBeInTheDocument()
+  expect(
+    screen.queryByRole('menuitem', { name: 'plugin.detailPanel.operation.viewDetail' }),
+  ).not.toBeInTheDocument()
   await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: 'common.operation.close' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-})
-
-it('upgrades through the confirmation dialog and refreshes its consumer without closing the panel', async () => {
-  const user = userEvent.setup()
-  const pending = createDeferred<Awaited<ReturnType<typeof api.upgrade>>>()
-  api.upgrade.mockReturnValueOnce(pending.promise)
-  render(<Panel />)
-  await user.click(screen.getByRole('button', { name: 'plugin.detailPanel.operation.update' }))
-  const dialog = await screen.findByRole('dialog', { name: 'plugin.upgrade.title' })
-  expect(api.upgrade).not.toHaveBeenCalled()
-  await user.click(within(dialog).getByRole('button', { name: 'plugin.upgrade.upgrade' }))
-  expect(onUpdate).not.toHaveBeenCalled()
-  expect(api.upgrade).toHaveBeenCalledWith({
-    body: {
-      original_plugin_unique_identifier: 'test-plugin-uid',
-      new_plugin_unique_identifier: 'new-plugin-uid',
-    },
-  })
-  await act(async () => pending.resolve({ all_installed: true, task_id: '' }))
-  await waitFor(() => expect(dialog).not.toBeInTheDocument())
-  expect(onUpdate).toHaveBeenCalledOnce()
-  expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
-})
-
-it('allows retrying a failed upgrade without discarding the plugin panel', async () => {
-  const user = userEvent.setup()
-  api.upgrade.mockRejectedValueOnce(new Error('Upgrade failed'))
-  render(<Panel />)
-  await user.click(screen.getByRole('button', { name: 'plugin.detailPanel.operation.update' }))
-  const dialog = await screen.findByRole('dialog', { name: 'plugin.upgrade.title' })
-  await user.click(within(dialog).getByRole('button', { name: 'plugin.upgrade.upgrade' }))
-  expect(onUpdate).not.toHaveBeenCalled()
-  await user.click(await within(dialog).findByRole('button', { name: 'plugin.upgrade.upgrade' }))
-  await waitFor(() => expect(dialog).not.toBeInTheDocument())
-  expect(api.upgrade).toHaveBeenCalledTimes(2)
-  expect(onUpdate).toHaveBeenCalledOnce()
 })
 
 it('requires confirmation before uninstalling, disables cancellation while pending, and closes after success', async () => {
@@ -332,7 +292,16 @@ it.each([
   { canUpdatePlugin: true, canDeletePlugin: false },
 ])('respects independent update and deletion capabilities: %j', async (permissions) => {
   const user = userEvent.setup()
-  render(<Panel {...permissions} />)
+  render(
+    <Panel
+      {...permissions}
+      detail={{
+        ...createPluginDetail(),
+        source: PluginSource.github,
+        meta: { repo: 'owner/repo', version: 'v1.0.0', package: 'plugin.difypkg' },
+      }}
+    />,
+  )
   const update = screen.queryByRole('button', { name: 'plugin.detailPanel.operation.update' })
   if (permissions.canUpdatePlugin) expect(update).toBeInTheDocument()
   else expect(update).not.toBeInTheDocument()

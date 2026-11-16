@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "तरीका",
   "overview.appInfo.customize.way1.name": "क्लाइंट कोड को फोर्क करें, उसे संशोधित करें और Vercel पर डिप्लॉय करें (अनुशंसित)",
   "overview.appInfo.customize.way1.step1": "क्लाइंट कोड को फोर्क करें और संशोधित करें",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "स्रोत कोड को अपने GitHub खाते में फोर्क करने और कोड संशोधित करने के लिए यहां क्लिक करें",
   "overview.appInfo.customize.way1.step2": "Vercel पर डिप्लॉय करें",
   "overview.appInfo.customize.way1.step2Operation": "भंडार आयात करें",

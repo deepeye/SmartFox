@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Kliknite za prikaz sheme parametrov",
   "nodes.agent.installPlugin.cancel": "Prekliči",
-  "nodes.agent.installPlugin.changelog": "Zapis sprememb",
   "nodes.agent.installPlugin.desc": "Namestitev naslednje integracije",
   "nodes.agent.installPlugin.install": "Namestite",
   "nodes.agent.installPlugin.title": "Namestite integracijo",

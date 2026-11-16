@@ -15,10 +15,7 @@ type PublisherActionsSectionProps = Pick<
   disabledFunctionButton: boolean
   disabledFunctionTooltip?: string
   handleOpenRunConfig?: (url: string) => void
-  marketplaceActionDisabled?: boolean
-  publishingToMarketplace?: boolean
   showDeployAction?: boolean
-  showMarketplaceAction?: boolean
   showRunConfig?: boolean
   showWorkflowTool: boolean
   workflowToolIsLoading: boolean
@@ -36,11 +33,8 @@ export function PublisherActionsSection({
   disabledFunctionTooltip,
   handleOpenRunConfig,
   hasTriggerNode = false,
-  marketplaceActionDisabled = false,
   publishedAt,
-  publishingToMarketplace = false,
   showDeployAction = false,
-  showMarketplaceAction = false,
   showRunConfig = false,
   showWorkflowTool,
   toolPublished = false,
@@ -49,7 +43,6 @@ export function PublisherActionsSection({
   workflowToolMessage,
   workflowToolOutdated = false,
   onConfigureWorkflowTool,
-  onPublishToMarketplace,
 }: PublisherActionsSectionProps) {
   const { t } = useTranslation(['common', 'workflow'])
 
@@ -118,20 +111,6 @@ export function PublisherActionsSection({
           icon={<span className="i-ri-instance-line size-4" />}
         >
           {t(($) => $['appMenus.deploy'], { ns: 'common' })}
-        </SuggestedAction>
-      )}
-      {showMarketplaceAction && (
-        <SuggestedAction
-          disabled={marketplaceActionDisabled || publishingToMarketplace || !onPublishToMarketplace}
-          description={t(($) => $['common.publishToMarketplaceDescription'], {
-            ns: 'workflow',
-          })}
-          icon={<span className="i-ri-store-2-line size-4" />}
-          onClick={onPublishToMarketplace}
-        >
-          {publishingToMarketplace
-            ? t(($) => $['common.publishingToMarketplace'], { ns: 'workflow' })
-            : t(($) => $['common.publishToMarketplace'], { ns: 'workflow' })}
         </SuggestedAction>
       )}
       {showWorkflowTool && (

@@ -517,7 +517,6 @@ describe('app-publisher sections', () => {
     const user = userEvent.setup()
     const handleOpenRunConfig = vi.fn()
     const onConfigureWorkflowTool = vi.fn()
-    const onPublishToMarketplace = vi.fn()
 
     render(
       <PublisherActionsSection
@@ -530,12 +529,10 @@ describe('app-publisher sections', () => {
         hasTriggerNode={false}
         publishedAt={Date.now()}
         showDeployAction
-        showMarketplaceAction
         showRunConfig
         showWorkflowTool
         workflowToolAvailable
         workflowToolIsLoading={false}
-        onPublishToMarketplace={onPublishToMarketplace}
         onConfigureWorkflowTool={onConfigureWorkflowTool}
       />,
     )
@@ -558,16 +555,10 @@ describe('app-publisher sections', () => {
       expect(screen.getByRole('link', { name })).toHaveAttribute('target', '_blank')
     }
 
-    const marketplaceAction = screen.getByRole('button', {
-      name: /common\.publishToMarketplace\b/,
-    })
     const workflowToolAction = screen.getByRole('button', {
       name: /common\.workflowAsTool\b/,
     })
     expect(screen.getByRole('status', { name: /common\.configureRequired\b/ })).toBeInTheDocument()
-
-    await user.click(marketplaceAction)
-    expect(onPublishToMarketplace).toHaveBeenCalledTimes(1)
 
     await user.click(workflowToolAction)
     expect(onConfigureWorkflowTool).toHaveBeenCalledTimes(1)

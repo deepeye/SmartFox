@@ -26,8 +26,6 @@
   "account.delete": "Hesabı Sil",
   "account.deleteLabel": "Onaylamak için lütfen aşağıya e-postanızı yazın",
   "account.deletePlaceholder": "Lütfen e-posta adresinizi giriniz",
-  "account.deletePrivacyLink": "Gizlilik Politikası.",
-  "account.deletePrivacyLinkTip": "Verilerinizi nasıl işlediğimiz hakkında daha fazla bilgi için lütfen",
   "account.deleteSuccessTip": "Hesabınızın silme işleminin tamamlanması için zamana ihtiyacı var. Her şey bittiğinde size e-posta göndereceğiz.",
   "account.deleteTip": "Hesabınızı silmek tüm verilerinizi kalıcı olarak siler ve geri alınamaz.",
   "account.editName": "İsmi Düzenle",

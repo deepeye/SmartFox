@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Alət kimi iş axını",
-  "mainNav.help.creatorCenter": "Yaradıcılar mərkəzi",
-  "mainNav.help.docs": "Sənədlər",
   "mainNav.help.learnDify": "Dify ilə işləməyi öyrən",
   "mainNav.help.openMenu": "Kömək menyusunu aç",
   "mainNav.help.stepByStepTour": "Addım-addım tanışlıq",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Tətbiq məlumatları",
   "menus.apps": "Studiya",
   "menus.datasets": "Bilik",
-  "menus.exploreMarketplace": "Mağazanı araşdır",
   "menus.plugins": "İnteqrasiyalar",
   "menus.status": "sınaq",
   "menus.tools": "Alətlər",

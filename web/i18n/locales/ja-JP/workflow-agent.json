@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "パラメータースキーマを見るにはクリックしてください",
   "nodes.agent.installPlugin.cancel": "キャンセル",
-  "nodes.agent.installPlugin.changelog": "変更ログ",
   "nodes.agent.installPlugin.desc": "次の連携をインストールしようとしています",
   "nodes.agent.installPlugin.install": "インストール",
   "nodes.agent.installPlugin.title": "連携をインストール",

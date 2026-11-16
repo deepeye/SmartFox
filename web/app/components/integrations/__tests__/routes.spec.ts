@@ -1,27 +1,9 @@
 import {
-  buildMarketplaceUrlPathByIntegrationSection,
   getIntegrationRedirectPathByLegacyToolsSearchParams,
   getIntegrationRouteTargetBySlug,
 } from '../routes'
 
 describe('integration routes', () => {
-  it.each([
-    ['provider', '/plugins/model'],
-    ['builtin', '/plugins/tool'],
-    ['mcp', '/plugins/tool'],
-    ['custom-tool', '/plugins/tool'],
-    ['workflow-tool', '/plugins/tool'],
-    ['data-source', '/plugins/datasource'],
-    ['custom-endpoint', '/plugins/extension'],
-    ['trigger', '/plugins/trigger'],
-    ['agent-strategy', '/plugins/agent-strategy'],
-    ['extension', '/plugins/extension'],
-    // Malware scanners are not plugins, so the section has no marketplace category of its own.
-    ['file-scan', '/plugins'],
-  ] as const)('builds the marketplace destination for %s', (section, path) => {
-    expect(buildMarketplaceUrlPathByIntegrationSection(section)).toBe(path)
-  })
-
   it.each([
     [undefined, { type: 'redirect', destination: '/integrations/model-provider' }],
     [[], { type: 'redirect', destination: '/integrations/model-provider' }],

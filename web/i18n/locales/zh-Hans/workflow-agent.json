@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "点击查看参数 schema",
   "nodes.agent.installPlugin.cancel": "取消",
-  "nodes.agent.installPlugin.changelog": "更新日志",
   "nodes.agent.installPlugin.desc": "即将安装以下集成",
   "nodes.agent.installPlugin.install": "安装",
   "nodes.agent.installPlugin.title": "安装集成",

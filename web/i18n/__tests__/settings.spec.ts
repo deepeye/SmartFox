@@ -19,11 +19,11 @@ describe('default translation namespace', () => {
         resources: { 'en-US': { app, common } },
       })
 
-      expect(i18n.t(($) => $['gotoAnything.actions.docDesc'])).toBe(
-        app['gotoAnything.actions.docDesc'],
+      expect(i18n.t(($) => $['gotoAnything.actions.goDesc'])).toBe(
+        app['gotoAnything.actions.goDesc'],
       )
-      expect(i18n.getFixedT('en-US')(($) => $['gotoAnything.actions.docDesc'])).toBe(
-        app['gotoAnything.actions.docDesc'],
+      expect(i18n.getFixedT('en-US')(($) => $['gotoAnything.actions.goDesc'])).toBe(
+        app['gotoAnything.actions.goDesc'],
       )
       expect(i18n.t(($) => $['operation.save'], { ns: 'common' })).toBe(common['operation.save'])
     },

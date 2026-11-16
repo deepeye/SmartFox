@@ -36,10 +36,6 @@ vi.mock('../provider-added-card/quota-panel', () => ({
   default: () => <div data-testid="quota-panel" />,
 }))
 
-vi.mock('../install-from-marketplace', () => ({
-  default: () => <div data-testid="install-from-marketplace" />,
-}))
-
 vi.mock('@/app/components/plugins/plugin-page/use-reference-setting', () => ({
   useCanSetPluginSettings: () => ({
     canSetPermissions: true,

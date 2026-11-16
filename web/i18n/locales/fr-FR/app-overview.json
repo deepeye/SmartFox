@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "façon",
   "overview.appInfo.customize.way1.name": "Faire une copie du code client, le modifier et le déployer sur Vercel (recommandé)",
   "overview.appInfo.customize.way1.step1": "Faire une copie du code client et le modifier",
-  "overview.appInfo.customize.way1.step1Operation": "Client-Web-Dify",
   "overview.appInfo.customize.way1.step1Tip": "Cliquez ici pour faire une copie du code source dans votre compte GitHub et le modifier",
   "overview.appInfo.customize.way1.step2": "Déployer sur Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Importer le dépôt",

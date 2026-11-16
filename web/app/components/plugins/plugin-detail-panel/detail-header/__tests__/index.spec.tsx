@@ -1,4 +1,3 @@
-import type { PluginVersionsResponse } from '@dify/contracts/marketplace'
 import type { ComponentProps, ReactElement } from 'react'
 import type { consoleClient } from '@/service/console'
 import {
@@ -22,12 +21,8 @@ import DetailHeader from '../index'
 const api = vi.hoisted(() => ({
   releases: vi.fn<typeof fetch>(),
   uninstall: vi.fn<typeof consoleClient.workspaces.current.plugin.uninstall.post>(),
-  versions: vi.fn<() => Promise<PluginVersionsResponse>>(),
-  autoUpgrade: vi.fn<typeof consoleClient.workspaces.current.plugin.autoUpgrade.fetch.get>(),
   upload: vi.fn<typeof consoleClient.workspaces.current.plugin.upload.github.post>(),
   upgrade: vi.fn<typeof consoleClient.workspaces.current.plugin.upgrade.github.post>(),
-  marketplaceUpgrade:
-    vi.fn<typeof consoleClient.workspaces.current.plugin.upgrade.marketplace.post>(),
   models: vi.fn<typeof consoleClient.workspaces.current.models.modelTypes.byModelType.get>(),
 }))
 vi.mock('@/service/console', async (importOriginal) => {
@@ -38,7 +33,6 @@ vi.mock('@/service/console', async (importOriginal) => {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
       'workspaces.current.plugin.uninstall.post': api.uninstall,
-      'workspaces.current.plugin.upgrade.marketplace.post': api.marketplaceUpgrade,
       'workspaces.current.models.modelTypes.byModelType.get': api.models,
       'workspaces.current.modelProviders.summary.get': async () => ({ data: [], plugins: {} }),
       'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
@@ -46,39 +40,24 @@ vi.mock('@/service/console', async (importOriginal) => {
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
       'workspaces.current.plugin.upload.github.post': api.upload,
       'workspaces.current.plugin.upgrade.github.post': api.upgrade,
-      'workspaces.current.plugin.upgrade.marketplace.post': api.marketplaceUpgrade,
       'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
       'workspaces.current.plugin.permission.fetch.get': async () => ({
         install_permission: 'everyone',
         debug_permission: 'everyone',
       }),
-      'workspaces.current.plugin.autoUpgrade.fetch.get': api.autoUpgrade,
+      'workspaces.current.plugin.autoUpgrade.fetch.get': async () => ({
+        category: 'model',
+        auto_upgrade: {
+          strategy_setting: 'disabled',
+          upgrade_mode: 'all',
+          upgrade_time_of_day: 0,
+          include_plugins: [],
+          exclude_plugins: [],
+        },
+      }),
     }),
   }
 })
-
-vi.mock('@/service/marketplace', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/service/marketplace')>()
-  const { createTanstackQueryUtils } = await import('@orpc/tanstack-query')
-  return {
-    ...actual,
-    marketplaceQuery: createTanstackQueryUtils(
-      {
-        ...actual.marketplaceClient,
-        pluginVersions: api.versions,
-      },
-      { path: ['marketplace'] },
-    ),
-  }
-})
-
-const autoUpgrade = {
-  strategy_setting: 'disabled',
-  upgrade_mode: 'all',
-  upgrade_time_of_day: 0,
-  include_plugins: [],
-  exclude_plugins: [],
-} as const
 
 const installed = zPluginEntity.parse({
   ...createPluginEntity(),
@@ -106,23 +85,18 @@ const releases = [
     ],
   },
 ]
-const render = createNuqsTestRenderer((ui: ReactElement, enableMarketplace: boolean = true) => {
+const render = createNuqsTestRenderer((ui: ReactElement) => {
   const queryClient = createConsoleQueryClient()
   seedModelProviderQueries(queryClient)
-  return renderWithConsoleQuery(ui, {
-    queryClient,
-    features: {},
-    systemFeatures: { enable_marketplace: enableMarketplace },
-  })
+  return renderWithConsoleQuery(ui, { queryClient, features: {} })
 })
-function setup(props: Partial<ComponentProps<typeof DetailHeader>> = {}, enableMarketplace = true) {
+function setup(props: Partial<ComponentProps<typeof DetailHeader>> = {}) {
   const onUpdate = vi.fn<() => void | Promise<void>>()
   render(
     <ModalContextProvider>
       <DetailHeader detail={detail} onUpdate={onUpdate} {...props} />
       <AppToaster timeout={0} />
     </ModalContextProvider>,
-    enableMarketplace,
   )
   return { user: userEvent.setup(), onUpdate }
 }
@@ -136,25 +110,7 @@ beforeEach(() => {
   api.uninstall.mockReset().mockResolvedValue({ success: true })
   api.upload.mockReset().mockResolvedValue(uploadedPackage)
   api.upgrade.mockReset().mockResolvedValue({ all_installed: true, task_id: '' })
-  api.marketplaceUpgrade.mockReset().mockResolvedValue({ all_installed: true, task_id: '' })
   api.models.mockReset().mockResolvedValue({ data: [] })
-  api.autoUpgrade.mockReset().mockResolvedValue({
-    category: 'model',
-    auto_upgrade: { ...autoUpgrade, include_plugins: [], exclude_plugins: [] },
-  })
-  api.versions.mockReset().mockResolvedValue({
-    data: {
-      versions: ['2.0.0', '1.0.0', '0.5.0'].map((version) => ({
-        plugin_org: 'langgenius',
-        plugin_name: 'plugin-entity',
-        version,
-        file_name: 'plugin.difypkg',
-        checksum: version,
-        created_at: '2026-06-01T00:00:00Z',
-        unique_identifier: `langgenius/plugin-entity:${version}@test`,
-      })),
-    },
-  })
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -229,127 +185,27 @@ it.each([{ availableReleases: [] }, { availableReleases: [{ tag: 'v1.0.0', asset
   },
 )
 
-it('keeps marketplace confirmation open until the updated plugin list is available', async () => {
-  const refresh = createDeferred<void>()
-  const onUpdate = vi.fn(() => refresh.promise)
-  const { user } = setup({
-    onUpdate,
-    detail: {
-      ...detail,
-      source: PluginSource.marketplace,
-      latest_version: '2.0.0',
-      latest_unique_identifier: uploadedPackage.unique_identifier,
-    },
-  })
-  await user.click(screen.getByRole('button', { name: 'plugin.detailPanel.operation.update' }))
-  const dialog = await screen.findByRole('dialog', { name: 'plugin.upgrade.title' })
-  await user.click(within(dialog).getByRole('button', { name: 'plugin.upgrade.upgrade' }))
-  await waitFor(() => expect(onUpdate).toHaveBeenCalledOnce())
-  expect(dialog).toBeInTheDocument()
-  await act(async () => refresh.resolve())
-  await waitFor(() => expect(dialog).not.toBeInTheDocument())
-})
+it.each([PluginSource.marketplace, PluginSource.local])(
+  'does not offer update actions for the %s source',
+  async (source) => {
+    const { user } = setup({ detail: { ...detail, source } })
 
-it.each([
-  { strategy: 'disabled', mode: 'all', listed: false, warning: false },
-  { strategy: 'latest', mode: 'all', listed: false, warning: true },
-  { strategy: 'latest', mode: 'partial', listed: true, warning: true },
-  { strategy: 'latest', mode: 'partial', listed: false, warning: false },
-  { strategy: 'latest', mode: 'exclude', listed: true, warning: false },
-  { strategy: 'latest', mode: 'exclude', listed: false, warning: true },
-] as const)(
-  'warns before downgrading only when this plugin is eligible for automatic updates: %j',
-  async ({ strategy, mode, listed, warning }) => {
-    api.autoUpgrade.mockResolvedValue({
-      category: 'model',
-      auto_upgrade: {
-        ...autoUpgrade,
-        strategy_setting: strategy,
-        upgrade_mode: mode,
-        include_plugins: listed ? [detail.plugin_id] : ['other-plugin'],
-        exclude_plugins: listed ? [detail.plugin_id] : ['other-plugin'],
-      },
-    })
-    const { user } = setup({ detail: { ...detail, source: PluginSource.marketplace } })
-    await user.click(screen.getByRole('button', { name: '1.0.0' }))
-    await user.click(await screen.findByRole('menuitem', { name: /^0\.5\.0/ }))
-    const dialog = await screen.findByRole(warning ? 'alertdialog' : 'dialog', {
-      name: warning ? 'plugin.autoUpdate.pluginDowngradeWarning.title' : 'plugin.upgrade.title',
-    })
-    if (warning)
-      expect(
-        within(dialog).getByRole('button', {
-          name: 'plugin.autoUpdate.pluginDowngradeWarning.exclude',
-        }),
-      ).toBeInTheDocument()
-    else
-      expect(
-        within(dialog).getByRole('button', { name: 'plugin.upgrade.upgrade' }),
-      ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'plugin.detailPanel.operation.update' }),
+    ).not.toBeInTheDocument()
+
     await user.click(
-      within(dialog).getByRole('button', {
-        name: warning ? 'app.newApp.Cancel' : 'common.operation.cancel',
-      }),
+      screen.getByRole('button', { name: 'plugin.detailPanel.operation.moreActions' }),
     )
-    await waitFor(() => expect(dialog).not.toBeInTheDocument())
-    expect(api.marketplaceUpgrade).not.toHaveBeenCalled()
-  },
-)
-
-it('does not offer version switching when Marketplace is disabled', () => {
-  setup({ detail: { ...detail, source: PluginSource.marketplace } }, false)
-
-  expect(screen.getByRole('button', { name: '1.0.0' })).toBeDisabled()
-})
-
-it('uses the newly selected target after cancelling a downgrade', async () => {
-  api.autoUpgrade.mockResolvedValue({
-    category: 'model',
-    auto_upgrade: {
-      ...autoUpgrade,
-      strategy_setting: 'latest',
-      include_plugins: [],
-      exclude_plugins: [],
-    },
-  })
-  const { user } = setup({ detail: { ...detail, source: PluginSource.marketplace } })
-  await user.click(screen.getByRole('button', { name: '1.0.0' }))
-  await user.click(await screen.findByRole('menuitem', { name: /^0\.5\.0/ }))
-  const downgrade = await screen.findByRole('alertdialog', {
-    name: 'plugin.autoUpdate.pluginDowngradeWarning.title',
-  })
-  await user.click(within(downgrade).getByRole('button', { name: 'app.newApp.Cancel' }))
-  await waitFor(() => expect(downgrade).not.toBeInTheDocument())
-  await user.click(screen.getByRole('button', { name: '1.0.0' }))
-  await user.click(await screen.findByRole('menuitem', { name: /^2\.0\.0/ }))
-  const upgrade = await screen.findByRole('dialog', { name: 'plugin.upgrade.title' })
-  expect(
-    within(upgrade).queryByRole('button', {
-      name: 'plugin.autoUpdate.pluginDowngradeWarning.exclude',
-    }),
-  ).not.toBeInTheDocument()
-  await user.click(within(upgrade).getByRole('button', { name: 'plugin.upgrade.upgrade' }))
-  expect(api.marketplaceUpgrade).toHaveBeenCalledWith({
-    body: {
-      original_plugin_unique_identifier: detail.plugin_unique_identifier,
-      new_plugin_unique_identifier: uploadedPackage.unique_identifier,
-    },
-  })
-  await waitFor(() => expect(upgrade).not.toBeInTheDocument())
-})
-
-it.each([
-  [PluginSource.marketplace, '2.0.0', true],
-  [PluginSource.marketplace, '1.0.0', false],
-  [PluginSource.marketplace, '', false],
-  [PluginSource.local, '2.0.0', false],
-] as const)(
-  'offers an update for source %s and latest version %s only when actionable',
-  (source, latest_version, available) => {
-    setup({ detail: { ...detail, source, latest_version } })
-    const button = screen.queryByRole('button', { name: 'plugin.detailPanel.operation.update' })
-    if (available) expect(button).toBeEnabled()
-    else expect(button).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: 'plugin.detailPanel.operation.checkUpdate' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: 'plugin.detailPanel.operation.viewDetail' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'plugin.detailPanel.operation.remove' }),
+    ).toBeInTheDocument()
   },
 )
 
@@ -368,33 +224,6 @@ it('opens GitHub repository and package information from the real action menu', 
   expect(
     screen.getByRole('button', { name: 'plugin.detailPanel.operation.moreActions' }),
   ).toBeEnabled()
-})
-
-it('waits for the automatic update policy before exposing version actions', async () => {
-  const policy = createDeferred<Awaited<ReturnType<typeof api.autoUpgrade>>>()
-  api.autoUpgrade.mockReturnValueOnce(policy.promise)
-  const { user } = setup({ detail: { ...detail, source: PluginSource.marketplace } })
-  const trigger = await screen.findByRole('button', { name: '1.0.0' })
-  await user.click(trigger)
-  await waitFor(() => expect(api.versions).toHaveBeenCalledOnce())
-  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-  await act(async () =>
-    policy.resolve({
-      category: 'model',
-      auto_upgrade: {
-        ...autoUpgrade,
-        include_plugins: [],
-        exclude_plugins: [],
-        strategy_setting: 'latest',
-      },
-    }),
-  )
-  await user.click(await screen.findByRole('menuitem', { name: /^0\.5\.0/ }))
-  expect(
-    await screen.findByRole('alertdialog', {
-      name: 'plugin.autoUpdate.pluginDowngradeWarning.title',
-    }),
-  ).toHaveAccessibleDescription('plugin.autoUpdate.pluginDowngradeWarning.description')
 })
 
 it('restores the removal confirmation after a failed request and permits retry', async () => {

@@ -3,7 +3,6 @@
 import type { PluginVersionsResponse } from '@dify/contracts/marketplace'
 import type { FC, ReactNode } from 'react'
 import type { PluginDetail } from '@/app/components/plugins/types'
-import type { MarketplaceLinks } from '@/features/marketplace/links'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
 import {
@@ -36,7 +35,6 @@ import useWorkspacePluginInstallPermission from '@/app/components/plugins/instal
 import { pluginManifestToCardPluginProps } from '@/app/components/plugins/install-plugin/utils'
 import { useMarketplace, useMarketplacePluginVersions } from '@/features/marketplace/client'
 import useTimestamp from '@/hooks/use-timestamp'
-import Link from '@/next/link'
 import { consoleQuery } from '@/service/console'
 import {
   normalizeInstalledPluginDetail,
@@ -86,15 +84,16 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
   const loadingVersions = requestedOpen && versionsQuery.isPending
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Only stops child control events from reaching the parent selector.
     <div
       className={cn('flex w-fit items-center justify-center', className)}
       onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
     >
       <Dialog open={installOpen} onOpenChange={setInstallOpen}>
         <DialogContent className="w-140" finalFocus={triggerRef}>
           {selection && (
             <PluginVersionInstallConfirmation
-              marketplace={marketplace}
               selection={selection}
               onInstalled={(version) => {
                 void pluginDetails.refetch()
@@ -124,7 +123,7 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
                       loading={loadingVersions}
                       className="relative mx-1 h-5 overflow-visible rounded-[5px] border border-divider-deep px-1.25 system-2xs-medium-uppercase text-text-tertiary"
                     >
-                      <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-xs border border-components-badge-status-light-error-border-inner bg-components-badge-status-light-error-bg shadow-sm" />
+                      <span className="absolute -inset-e-0.5 -top-0.5 size-1.5 rounded-xs border border-components-badge-status-light-error-border-inner bg-components-badge-status-light-error-bg shadow-sm" />
                       <span className="sr-only">
                         {t(($) => $['detailPanel.switchVersion'], { ns: 'plugin' })}{' '}
                       </span>
@@ -181,11 +180,9 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
 }
 
 function PluginVersionInstallConfirmation({
-  marketplace,
   selection,
   onInstalled,
 }: {
-  marketplace: MarketplaceLinks | null
   selection: PluginVersionSelection
   onInstalled: (version: PluginVersionSelection['target']['version']) => void
 }) {
@@ -222,22 +219,6 @@ function PluginVersionInstallConfirmation({
         </div>
       </DialogBody>
       <DialogFooter>
-        {marketplace && (
-          <Link
-            className="me-auto flex items-center justify-center gap-1"
-            href={marketplace.plugin({
-              org: selection.plugin.declaration.author,
-              name: selection.plugin.declaration.name,
-            })}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="system-xs-regular text-xs text-text-accent">
-              {t(($) => $['nodes.agent.installPlugin.changelog'], { ns: 'workflowAgent' })}
-            </span>
-            <span className="i-ri-external-link-line size-3 text-text-accent" />
-          </Link>
-        )}
         {!mutation.isPending && (
           <DialogClose render={<Button />}>
             {t(($) => $['nodes.agent.installPlugin.cancel'], { ns: 'workflowAgent' })}

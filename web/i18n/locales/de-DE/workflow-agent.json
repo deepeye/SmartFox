@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Klicken Sie hier, um das Parameterschema anzuzeigen.",
   "nodes.agent.installPlugin.cancel": "Abbrechen",
-  "nodes.agent.installPlugin.changelog": "Änderungsprotokoll",
   "nodes.agent.installPlugin.desc": "Die folgende Integration wird installiert",
   "nodes.agent.installPlugin.install": "Installieren",
   "nodes.agent.installPlugin.title": "Integration installieren",

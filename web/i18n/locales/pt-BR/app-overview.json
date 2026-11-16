@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "modo",
   "overview.appInfo.customize.way1.name": "Faça um fork do código do cliente, modifique-o e implante-o no Vercel (recomendado)",
   "overview.appInfo.customize.way1.step1": "Faça um fork do código do cliente e modifique-o",
-  "overview.appInfo.customize.way1.step1Operation": "Cliente-Web-Dify",
   "overview.appInfo.customize.way1.step1Tip": "Clique aqui para fazer um fork do código-fonte na sua conta GitHub e modificar o código",
   "overview.appInfo.customize.way1.step2": "Implantar no Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Importar repositório",

@@ -26,8 +26,6 @@
   "account.delete": "Eliminar cuenta",
   "account.deleteLabel": "Para confirmar, escriba su correo electrónico a continuación",
   "account.deletePlaceholder": "Por favor, introduzca su correo electrónico",
-  "account.deletePrivacyLink": "Política de privacidad.",
-  "account.deletePrivacyLinkTip": "Para obtener más información sobre cómo manejamos sus datos, consulte nuestra",
   "account.deleteSuccessTip": "Su cuenta necesita tiempo para terminar de eliminarse. Te enviaremos un correo electrónico cuando todo esté listo.",
   "account.deleteTip": "Eliminar tu cuenta borrará permanentemente todos tus datos y no se podrán recuperar.",
   "account.editName": "Editar Nombre",

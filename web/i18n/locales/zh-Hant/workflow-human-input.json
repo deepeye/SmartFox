@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "已添加",
   "nodes.humanInput.deliveryMethod.contactTip1": "缺少您需要的發送方式?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "請通過<email>support@dify.ai</email>告訴我們。",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "所有成員({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "正文",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "正文必須包含 {{field}}",

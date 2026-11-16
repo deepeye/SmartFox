@@ -1,19 +1,10 @@
 import type { ReactElement } from 'react'
-import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CollectionType } from '@/app/components/tools/types'
 import { renderWithConsoleQuery } from '@/test/console/query-data'
-import { createDeferred } from '@/test/deferred'
 import ToolBrowser from '../tool-browser'
-import { createPlugin, createTool, createToolProvider } from './factories'
-
-const { search } = vi.hoisted(() => ({
-  search: vi.fn<typeof import('@/service/marketplace').marketplaceClient.searchAdvanced>(),
-}))
-vi.mock('@/service/marketplace', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/service/marketplace')>()
-  return { ...actual, marketplaceClient: { ...actual.marketplaceClient, searchAdvanced: search } }
-})
+import { createTool, createToolProvider } from './factories'
 
 vi.mock('@/service/console', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/service/console')>()
@@ -35,27 +26,14 @@ vi.mock('@/service/console', async (importOriginal) => {
   }
 })
 
-const render = (ui: ReactElement, enableMarketplace = false) => {
-  const view = renderWithConsoleQuery(ui, {
-    systemFeatures: { enable_marketplace: enableMarketplace },
-  })
-  return view
-}
-
-const marketplaceTool = createPlugin({
-  plugin_id: 'marketplace-tool',
-  label: { en_US: 'Marketplace Tool' },
-})
+const render = (ui: ReactElement) => renderWithConsoleQuery(ui)
 
 describe('ToolBrowser', () => {
-  beforeEach(() => {
-    search.mockReset().mockResolvedValue({ data: { plugins: [], total: 0 } })
-  })
   afterEach(async () => {
     await act(async () => cleanup())
   })
 
-  it('shows the selected category empty state and keeps the marketplace footer available', async () => {
+  it('shows the selected category empty state without a marketplace footer', async () => {
     const user = userEvent.setup()
 
     render(
@@ -73,7 +51,6 @@ describe('ToolBrowser', () => {
         workflowTools={[]}
         mcpTools={[]}
       />,
-      true,
     )
 
     const customToolsFilter = screen.getByRole('button', {
@@ -98,10 +75,7 @@ describe('ToolBrowser', () => {
       '/integrations/tools/workflow',
     )
     expect(screen.queryByText(/workflowToolEmpty\.step/)).not.toBeInTheDocument()
-
-    const footer = screen.getByRole('contentinfo')
-    expect(within(footer).getAllByRole('link')).toHaveLength(1)
-    expect(within(footer).getByRole('link', { name: /findMoreInMarketplace/ })).toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
   })
 
   it('filters providers and updates the heading for each category', async () => {
@@ -193,7 +167,7 @@ describe('ToolBrowser', () => {
     expect(screen.queryByText('Other Toolkit')).not.toBeInTheDocument()
   })
 
-  it('shows the empty state and request action when local and marketplace tools do not match', async () => {
+  it('shows the empty state when no local tools match', async () => {
     render(
       <ToolBrowser
         searchText="missing"
@@ -204,106 +178,12 @@ describe('ToolBrowser', () => {
         workflowTools={[]}
         mcpTools={[]}
       />,
-      true,
     )
 
     await waitFor(() => {
       expect(screen.getByText('workflow.tabs.noPluginsFound')).toBeInTheDocument()
     })
     expect(screen.queryByRole('link', { name: 'workflow.tabs.requestToCommunity' })).toBeNull()
-  })
-
-  it('keeps matching local tools visible while marketplace results are loading', async () => {
-    const response = createDeferred<Awaited<ReturnType<typeof search>>>()
-    search.mockReturnValueOnce(response.promise)
-
-    render(
-      <ToolBrowser
-        searchText="local"
-        tags={[]}
-        onSelect={vi.fn()}
-        buildInTools={[
-          createToolProvider({
-            id: 'provider-local',
-            label: { en_US: 'Local Toolkit', zh_Hans: 'Local Toolkit' },
-          }),
-        ]}
-        customTools={[]}
-        workflowTools={[]}
-        mcpTools={[]}
-      />,
-      true,
-    )
-
-    await waitFor(() =>
-      expect(search).toHaveBeenCalledWith(
-        expect.objectContaining({
-          body: expect.objectContaining({ query: 'local', tags: [], category: 'tool' }),
-        }),
-        expect.anything(),
-      ),
-    )
-    expect(screen.getByText('Local Toolkit')).toBeInTheDocument()
-    expect(screen.queryByText('workflow.tabs.noPluginsFound')).not.toBeInTheDocument()
-    await act(async () => response.resolve({ data: { plugins: [marketplaceTool], total: 1 } }))
-    expect(await screen.findByText('Marketplace Tool')).toBeInTheDocument()
-    expect(screen.getByText('Local Toolkit')).toBeInTheDocument()
-  })
-
-  it('excludes an installed marketplace plugin even when its provider does not match the search', async () => {
-    const installedPlugin = createPlugin({
-      plugin_id: 'installed-search',
-      label: { en_US: 'Search Plugin', zh_Hans: 'Search Plugin' },
-    })
-    search.mockResolvedValue({ data: { plugins: [installedPlugin], total: 1 } })
-
-    render(
-      <ToolBrowser
-        searchText="search"
-        tags={[]}
-        onSelect={vi.fn()}
-        buildInTools={[
-          createToolProvider({
-            plugin_id: installedPlugin.plugin_id,
-            label: { en_US: 'Web Toolkit', zh_Hans: 'Web Toolkit' },
-          }),
-        ]}
-        customTools={[]}
-        workflowTools={[]}
-        mcpTools={[]}
-      />,
-      true,
-    )
-
-    expect(await screen.findByText('workflow.tabs.noPluginsFound')).toBeInTheDocument()
-    expect(screen.queryByText('Search Plugin')).not.toBeInTheDocument()
-    expect(screen.queryByText('Web Toolkit')).not.toBeInTheDocument()
-  })
-
-  it('debounces marketplace requests across search and tag changes', async () => {
-    const baseProps = {
-      onSelect: vi.fn(),
-      buildInTools: [],
-      customTools: [],
-      workflowTools: [],
-      mcpTools: [],
-    }
-    const { rerender } = render(<ToolBrowser {...baseProps} searchText="" tags={[]} />, true)
-
-    rerender(<ToolBrowser {...baseProps} searchText="w" tags={[]} />)
-    rerender(<ToolBrowser {...baseProps} searchText="web" tags={['search']} />)
-    rerender(<ToolBrowser {...baseProps} searchText="webhook" tags={['weather']} />)
-
-    expect(search).not.toHaveBeenCalled()
-    expect(screen.queryByText('workflow.tabs.noPluginsFound')).not.toBeInTheDocument()
-    await waitFor(() =>
-      expect(search).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          body: expect.objectContaining({ query: 'webhook', tags: ['weather'], category: 'tool' }),
-        }),
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      ),
-    )
   })
 
   it('returns the next tag value when loading more RAG tools', async () => {

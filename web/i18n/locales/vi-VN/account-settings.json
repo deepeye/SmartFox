@@ -26,8 +26,6 @@
   "account.delete": "Xóa tài khoản",
   "account.deleteLabel": "Để xác nhận, vui lòng nhập email của bạn bên dưới",
   "account.deletePlaceholder": "Vui lòng nhập email của bạn",
-  "account.deletePrivacyLink": "Chính sách bảo mật.",
-  "account.deletePrivacyLinkTip": "Để biết thêm thông tin về cách chúng tôi xử lý dữ liệu của bạn, vui lòng xem",
   "account.deleteSuccessTip": "Tài khoản của bạn cần thời gian để xóa xong. Chúng tôi sẽ gửi email cho bạn khi tất cả hoàn tất.",
   "account.deleteTip": "Xóa tài khoản của bạn sẽ xóa vĩnh viễn tất cả dữ liệu của bạn và không thể khôi phục được.",
   "account.editName": "Chỉnh sửa Tên",

@@ -1,14 +1,12 @@
 import type { ModelProviderSummaryResponse } from '@dify/contracts/api/console/workspaces/types.gen'
 import type { FC } from 'react'
 import type { ModelProviderPluginSummary } from './index'
-import type { MarketplaceLinks } from '@/features/marketplace/links'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Suspense } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { SkeletonContainer, SkeletonRectangle, SkeletonRow } from '@/app/components/base/skeleton'
 import { STEP_BY_STEP_TOUR_TARGETS } from '@/app/components/step-by-step-tour/target-registry'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
-import InstallFromMarketplace from './install-from-marketplace'
 import ProviderAddedCard from './provider-added-card'
 import QuotaPanel from './provider-added-card/quota-panel'
 
@@ -20,10 +18,7 @@ type ModelProviderPageBodyProps = {
   showEmptyProvider: boolean
   showConfiguredProviders: boolean
   showNotConfiguredProviders: boolean
-  marketplace: MarketplaceLinks | null
-  searchText: string
   pluginSummaryMap: Map<string, ModelProviderPluginSummary>
-  onOpenMarketplace?: () => void
 }
 
 function ModelProviderCardSkeleton() {
@@ -69,14 +64,8 @@ function ModelProviderListSkeleton() {
   )
 }
 
-function EmptyProviderState({
-  enableMarketplace,
-  stepByStepTourTarget,
-}: {
-  enableMarketplace: boolean
-  stepByStepTourTarget?: string
-}) {
-  const { t } = useTranslation(['plugin', 'modelProvider', 'navigation'])
+function EmptyProviderState({ stepByStepTourTarget }: { stepByStepTourTarget?: string }) {
+  const { t } = useTranslation(['modelProvider'])
 
   return (
     <div
@@ -90,25 +79,7 @@ function EmptyProviderState({
         {t(($) => $['modelProvider.emptyProviderTitle'], { ns: 'modelProvider' })}
       </div>
       <p className="mt-1 system-xs-regular text-text-tertiary">
-        {enableMarketplace ? (
-          <Trans
-            i18nKey={($) => $['modelProvider.emptyProviderTipWithMarketplace']}
-            ns="modelProvider"
-            components={{
-              marketplace: (
-                <a
-                  href="#model-provider-marketplace"
-                  aria-label={t(($) => $['marketplace.difyMarketplace'], { ns: 'plugin' })}
-                  className="system-xs-medium text-text-accent hover:underline"
-                >
-                  {t(($) => $['mainNav.marketplace'], { ns: 'navigation' })}
-                </a>
-              ),
-            }}
-          />
-        ) : (
-          t(($) => $['modelProvider.emptyProviderTip'], { ns: 'modelProvider' })
-        )}
+        {t(($) => $['modelProvider.emptyProviderTip'], { ns: 'modelProvider' })}
       </p>
     </div>
   )
@@ -173,10 +144,7 @@ const ModelProviderPageBody: FC<ModelProviderPageBodyProps> = ({
   showEmptyProvider,
   showConfiguredProviders,
   showNotConfiguredProviders,
-  marketplace,
-  searchText,
   pluginSummaryMap,
-  onOpenMarketplace,
 }) => {
   const { t } = useTranslation(['modelProvider'])
   const { data: deploymentEdition } = useSuspenseQuery({
@@ -207,7 +175,6 @@ const ModelProviderPageBody: FC<ModelProviderPageBodyProps> = ({
       >
         {showEmptyProvider && (
           <EmptyProviderState
-            enableMarketplace={marketplace !== null}
             stepByStepTourTarget={
               !showConfiguredProviders && !showNotConfiguredProviders
                 ? STEP_BY_STEP_TOUR_TARGETS.integrationModelProviderProduction
@@ -236,16 +203,6 @@ const ModelProviderPageBody: FC<ModelProviderPageBodyProps> = ({
               providers={filteredNotConfiguredProviders}
               notConfigured
               pluginSummaryMap={pluginSummaryMap}
-            />
-          </div>
-        )}
-        {!isLoadingModelProviders && marketplace && (
-          <div>
-            <InstallFromMarketplace
-              marketplace={marketplace}
-              searchText={searchText}
-              onOpenMarketplace={onOpenMarketplace}
-              stepByStepTourTarget={STEP_BY_STEP_TOUR_TARGETS.integrationModelProviderInstall}
             />
           </div>
         )}

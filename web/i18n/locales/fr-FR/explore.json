@@ -7,7 +7,6 @@
   "apps.description": "Des modèles prêts à l'emploi créés par la communauté et l'équipe Dify.",
   "apps.resultNum": "{{num}} résultats",
   "apps.title": "Modèles",
-  "apps.viewMore": "Voir plus",
   "banner.carouselLabel": "Contenu à la une",
   "banner.greeting": "Bon retour, {{name}} 👋",
   "banner.startRotation": "Démarrer la rotation des diapositives",

@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "forma",
   "overview.appInfo.customize.way1.name": "Bifurca el código del cliente, modifícalo y despliégalo en Vercel (recomendado)",
   "overview.appInfo.customize.way1.step1": "Bifurca el código del cliente y modifícalo",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Haz clic aquí para bifurcar el código fuente en tu cuenta de GitHub y modificar el código",
   "overview.appInfo.customize.way1.step2": "Despliégalo en Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Importar repositorio",

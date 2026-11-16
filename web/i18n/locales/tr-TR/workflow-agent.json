@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Parametre şemasını görüntülemek için tıklayın",
   "nodes.agent.installPlugin.cancel": "İptal",
-  "nodes.agent.installPlugin.changelog": "Değişiklik günlüğü",
   "nodes.agent.installPlugin.desc": "Aşağıdaki entegrasyon yüklenmek üzere",
   "nodes.agent.installPlugin.install": "Yükle",
   "nodes.agent.installPlugin.title": "Entegrasyonu Yükle",

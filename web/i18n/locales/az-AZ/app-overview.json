@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "Üsul",
   "overview.appInfo.customize.way1.name": "Müştəri kodunun surətini yaradın, onu dəyişdirin və Vercel-də yerləşdirin (tövsiyə olunur)",
   "overview.appInfo.customize.way1.step1": "Müştəri kodunun surətini yarat və onu dəyişdir",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Mənbə kodunun surətini GitHub hesabınızda yaratmaq və kodu dəyişdirmək üçün buraya klikləyin",
   "overview.appInfo.customize.way1.step2": "Vercel-də yerləşdir",
   "overview.appInfo.customize.way1.step2Operation": "Repozitoriyanı idxal et",

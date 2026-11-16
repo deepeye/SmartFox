@@ -69,19 +69,6 @@ export const sectionByToolCategory: Record<ToolCategory, IntegrationSection> = {
   mcp: 'mcp',
 }
 
-const marketplaceUrlPathByIntegrationSection: Partial<Record<IntegrationSection, string>> = {
-  provider: '/plugins/model',
-  builtin: '/plugins/tool',
-  mcp: '/plugins/tool',
-  'custom-tool': '/plugins/tool',
-  'workflow-tool': '/plugins/tool',
-  'data-source': '/plugins/datasource',
-  'custom-endpoint': '/plugins/extension',
-  trigger: '/plugins/trigger',
-  'agent-strategy': '/plugins/agent-strategy',
-  extension: '/plugins/extension',
-}
-
 const integrationPathBySection: Record<IntegrationSection, string> = {
   provider: '/integrations/model-provider',
   builtin: '/integrations/tools/built-in',
@@ -98,9 +85,6 @@ const integrationPathBySection: Record<IntegrationSection, string> = {
 
 export const buildIntegrationPath = (section: IntegrationSection) => {
   return integrationPathBySection[section]
-}
-export const buildMarketplaceUrlPathByIntegrationSection = (section: IntegrationSection) => {
-  return marketplaceUrlPathByIntegrationSection[section] ?? '/plugins'
 }
 
 export const getIntegrationRedirectPathByLegacyToolsSearchParams = (

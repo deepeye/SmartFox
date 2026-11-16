@@ -26,8 +26,6 @@
   "account.delete": "Izbriši račun",
   "account.deleteLabel": "Za potrditev spodaj vnesite svoj e-poštni naslov",
   "account.deletePlaceholder": "Prosimo, vnesite svoj e-poštni naslov",
-  "account.deletePrivacyLink": "Pravilnik o zasebnosti.",
-  "account.deletePrivacyLinkTip": "Za več informacij o tem, kako ravnamo z vašimi podatki, si oglejte naše",
   "account.deleteSuccessTip": "Vaš račun potrebuje čas, da dokonča brisanje. Ko bo vse končano, vam bomo poslali e-pošto.",
   "account.deleteTip": "Brisanje vašega računa bo trajno izbrisalo vse vaše podatke in jih ne bo mogoče obnoviti.",
   "account.editName": "Uredi ime",

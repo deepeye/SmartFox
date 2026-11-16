@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "modo",
   "overview.appInfo.customize.way1.name": "Fork il codice client, modificalo e distribuiscilo su Vercel (consigliato)",
   "overview.appInfo.customize.way1.step1": "Fork il codice client e modificalo",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Clicca qui per fork il codice sorgente nel tuo account GitHub e modifica il codice",
   "overview.appInfo.customize.way1.step2": "Distribuisci su Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Importa repository",

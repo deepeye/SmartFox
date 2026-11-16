@@ -2,7 +2,7 @@
 
 import type { FC } from 'react'
 import type { PluginDetail } from '../../../types'
-import type { ModalStates, VersionTarget } from '../hooks'
+import type { ModalStates } from '../hooks/use-detail-header-state'
 import {
   AlertDialog,
   AlertDialogCancelButton,
@@ -16,7 +16,6 @@ import {
 import { Dialog, DialogContent } from '@langgenius/dify-ui/dialog'
 import { useTranslation } from 'react-i18next'
 import PluginInfoContent from '@/app/components/plugins/plugin-page/plugin-info'
-import MarketplaceUpdateDialog from '@/app/components/plugins/update-plugin/from-market-place'
 import { useGetLanguage } from '@/context/i18n'
 import { PluginSource } from '../../../types'
 
@@ -25,20 +24,11 @@ const i18nPrefix = 'action'
 type HeaderModalsProps = {
   detail: PluginDetail
   modalStates: ModalStates
-  targetVersion: VersionTarget | undefined
-  onUpdatedFromMarketplace: () => void | Promise<void>
   onDelete: () => void
   deleting: boolean
 }
 
-const HeaderModals: FC<HeaderModalsProps> = ({
-  detail,
-  modalStates,
-  targetVersion,
-  onUpdatedFromMarketplace,
-  onDelete,
-  deleting,
-}) => {
+const HeaderModals: FC<HeaderModalsProps> = ({ detail, modalStates, onDelete, deleting }) => {
   const { t } = useTranslation(['common', 'plugin'])
   const locale = useGetLanguage()
 
@@ -46,14 +36,7 @@ const HeaderModals: FC<HeaderModalsProps> = ({
   const { label } = detail.declaration || detail
   const isFromGitHub = source === PluginSource.github
 
-  const {
-    isShowUpdateModal,
-    hideUpdateModal,
-    isShowPluginInfo,
-    hidePluginInfo,
-    isShowDeleteConfirm,
-    hideDeleteConfirm,
-  } = modalStates
+  const { isShowPluginInfo, hidePluginInfo, isShowDeleteConfirm, hideDeleteConfirm } = modalStates
 
   return (
     <>
@@ -100,27 +83,6 @@ const HeaderModals: FC<HeaderModalsProps> = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {targetVersion && (
-        <MarketplaceUpdateDialog
-          open={isShowUpdateModal}
-          pluginId={targetVersion.plugin.plugin_id}
-          payload={{
-            category: targetVersion.plugin.declaration.category,
-            originalPackageInfo: {
-              id: targetVersion.plugin.plugin_unique_identifier,
-              payload: targetVersion.plugin.declaration,
-            },
-            targetPackageInfo: {
-              id: targetVersion.unique_identifier,
-              version: targetVersion.version,
-            },
-          }}
-          onRefresh={onUpdatedFromMarketplace}
-          onClose={hideUpdateModal}
-          warnAboutAutoUpdate={!!targetVersion.warnAboutAutoUpdate}
-        />
-      )}
     </>
   )
 }

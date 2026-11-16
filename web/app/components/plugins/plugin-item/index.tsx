@@ -97,7 +97,7 @@ const PluginItem: FC<Props> = ({
   }, [status, deprecated_reason])
 
   const handleDelete = useCallback(() => {
-    refreshPluginList({ category } as any)
+    refreshPluginList({ category })
   }, [category, refreshPluginList])
 
   const getValueFromI18nObject = useRenderI18nObject()
@@ -251,20 +251,13 @@ const PluginItem: FC<Props> = ({
               </a>
             </>
           )}
-          {source === PluginSource.marketplace && marketplace && (
-            <>
-              <a
-                href={marketplace.plugin({ org: author, name }, { theme })}
-                target="_blank"
-                className="relative z-20 flex items-center gap-0.5"
-              >
-                <div className="system-2xs-medium-uppercase text-text-tertiary">
-                  {t(($) => $.from, { ns: 'plugin' })}{' '}
-                  <span className="text-text-secondary">marketplace</span>
-                </div>
-                <RiArrowRightUpLine className="size-3 text-text-secondary" />
-              </a>
-            </>
+          {source === PluginSource.marketplace && (
+            <div className="relative z-20 flex items-center gap-0.5">
+              <div className="system-2xs-medium-uppercase text-text-tertiary">
+                {t(($) => $.from, { ns: 'plugin' })}{' '}
+                <span className="text-text-secondary">marketplace</span>
+              </div>
+            </div>
           )}
           {source === PluginSource.local && (
             <>

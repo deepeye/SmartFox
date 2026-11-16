@@ -448,8 +448,6 @@ describe('MainNav', () => {
     expect(knowledgeLink).toHaveAttribute('href', '/datasets')
     const integrationsLink = screen.getByRole('link', { name: /navigation.mainNav.integrations/ })
     expect(integrationsLink).toHaveAttribute('href', '/integrations/model-provider')
-    const marketplaceLink = screen.getByRole('link', { name: /navigation.mainNav.marketplace/ })
-    expect(marketplaceLink).toHaveAttribute('href', '/marketplace')
     expect(
       within(screen.getByRole('navigation', { name: 'common.navigation.primary' }))
         .getAllByRole('link')
@@ -462,7 +460,6 @@ describe('MainNav', () => {
       '/contacts',
       '/skills',
       '/integrations/model-provider',
-      '/marketplace',
     ])
   })
 
@@ -476,15 +473,7 @@ describe('MainNav', () => {
       within(screen.getByRole('navigation', { name: 'common.navigation.primary' }))
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual([
-      '/',
-      '/apps',
-      '/agents',
-      '/datasets',
-      '/skills',
-      '/integrations/model-provider',
-      '/marketplace',
-    ])
+    ).toEqual(['/', '/apps', '/agents', '/datasets', '/skills', '/integrations/model-provider'])
   })
 
   it('hides the roster entry when Agent v2 is disabled', () => {
@@ -510,14 +499,6 @@ describe('MainNav', () => {
     renderMainNav()
 
     expect(screen.getByRole('link', { name: /Agents/ })).toBeInTheDocument()
-  })
-
-  it('hides the marketplace entry when marketplace is disabled', () => {
-    renderMainNav({ enable_marketplace: false })
-
-    expect(
-      screen.queryByRole('link', { name: /navigation.mainNav.marketplace/ }),
-    ).not.toBeInTheDocument()
   })
 
   it('hides the skills entry when skill is disabled', () => {
@@ -604,10 +585,6 @@ describe('MainNav', () => {
       'href',
       '/integrations/model-provider',
     )
-    expect(screen.getByRole('link', { name: /navigation.mainNav.marketplace/ })).toHaveAttribute(
-      'href',
-      '/marketplace',
-    )
     expect(
       screen.queryByRole('button', { name: 'explore.sidebar.webApps' }),
     ).not.toBeInTheDocument()
@@ -636,7 +613,6 @@ describe('MainNav', () => {
     expect(
       screen.getByRole('link', { name: /navigation.mainNav.integrations/ }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /navigation.mainNav.marketplace/ })).toBeInTheDocument()
   })
 
   it('marks the matching primary route active', () => {
@@ -696,18 +672,6 @@ describe('MainNav', () => {
         'href',
         '/datasets',
       )
-    },
-  )
-
-  it.each(['/marketplace', '/plugins', '/templates', '/templates/marketing'])(
-    'marks marketplace active on route %s',
-    (pathname) => {
-      mockPathname = pathname
-
-      renderMainNav()
-
-      const marketplaceLink = screen.getByRole('link', { name: /navigation.mainNav.marketplace/ })
-      expect(marketplaceLink).toHaveAttribute('aria-current', 'page')
     },
   )
 
@@ -876,24 +840,6 @@ describe('MainNav', () => {
     await screen.findByRole('menuitem', { name: /common\.userProfile\.about/ })
     expect(
       screen.queryByRole('menuitemcheckbox', { name: 'navigation.mainNav.help.learnDify' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('opens Creator Center from the help menu', async () => {
-    const user = userEvent.setup()
-    renderMainNav()
-
-    await user.click(screen.getByRole('button', { name: 'navigation.mainNav.help.openMenu' }))
-
-    const creatorCenter = await screen.findByRole('menuitem', {
-      name: 'navigation.mainNav.help.creatorCenter',
-    })
-
-    expect(creatorCenter).toHaveAttribute('href', 'https://creators.dify.ai/')
-    expect(creatorCenter).toHaveAttribute('target', '_blank')
-    expect(creatorCenter).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(
-      screen.queryByRole('menuitem', { name: /common\.userProfile\.github/ }),
     ).not.toBeInTheDocument()
   })
 

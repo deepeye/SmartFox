@@ -26,8 +26,6 @@
   "account.delete": "Konto löschen",
   "account.deleteLabel": "Zur Bestätigung geben Sie bitte unten Ihre E-Mail-Adresse ein",
   "account.deletePlaceholder": "Bitte geben Sie Ihre E-Mail-Adresse ein",
-  "account.deletePrivacyLink": "Datenschutzrichtlinie.",
-  "account.deletePrivacyLinkTip": "Weitere Informationen darüber, wie wir mit Ihren Daten umgehen, finden Sie in unserer",
   "account.deleteSuccessTip": "Das Löschen Ihres Kontos benötigt einige Zeit, um vollständig gelöscht zu werden. Wir senden Ihnen eine E-Mail, wenn alles erledigt ist.",
   "account.deleteTip": "Wenn Sie Ihr Konto löschen, werden alle Ihre Daten dauerhaft gelöscht und können nicht wiederhergestellt werden.",
   "account.editName": "Namen bearbeiten",

@@ -3,7 +3,7 @@ import type { PluginPageTab } from '../../context'
 import type { FilterState } from '../../filter-management'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { seedModelProviderQueries } from '@/test/console/model-provider'
 import { createConsoleQueryClient, renderWithConsoleQuery } from '@/test/console/query-data'
 import { createInstalledPluginFixture } from '@/test/fixtures/plugin'
@@ -37,21 +37,15 @@ vi.mock('@/service/console', async (importOriginal) => {
 
 function renderEmpty({
   filters = {},
-  marketplace = true,
   restricted = false,
-  customNavigation = false,
   ...props
 }: Partial<ComponentProps<typeof Empty>> & {
   filters?: Partial<FilterState>
-  marketplace?: boolean
   restricted?: boolean
-  customNavigation?: boolean
 } = {}) {
   const initialFilters: FilterState = { categories: [], tags: [], searchQuery: '', ...filters }
   function Caller() {
     const containerRef = useRef<HTMLDivElement>(null)
-    const [activeTab, setActiveTab] = useState<PluginPageTab>('plugins')
-    const [customOpen, setCustomOpen] = useState(false)
     const value = useMemo(
       () => ({
         containerRef,
@@ -59,22 +53,15 @@ function renderEmpty({
         setSelectedItem: () => {},
         filters: initialFilters,
         setFilters: () => {},
-        activeTab,
-        setActiveTab,
+        activeTab: 'plugins' as PluginPageTab,
+        setActiveTab: () => {},
         options: [],
       }),
-      [activeTab],
+      [initialFilters],
     )
     return (
       <PluginPageContext.Provider value={value}>
-        {activeTab === 'discover' && <section aria-label="Discover marketplace" />}
-        {customOpen && <section aria-label="Caller marketplace" />}
-        <Empty
-          {...props}
-          onSwitchToMarketplace={
-            customNavigation ? () => setCustomOpen(true) : props.onSwitchToMarketplace
-          }
-        />
+        <Empty {...props} />
       </PluginPageContext.Provider>
     )
   }
@@ -85,7 +72,7 @@ function renderEmpty({
     workspacePermissionKeys: ['plugin.install'],
     systemFeatures: {
       rbac_enabled: true,
-      enable_marketplace: marketplace,
+      enable_marketplace: false,
       plugin_installation_permission: {
         plugin_installation_scope: 'all',
         restrict_to_marketplace_only: restricted,
@@ -122,21 +109,16 @@ it.each([{ categories: ['model'] }, { tags: ['tag1'] }, { searchQuery: 'test que
 )
 
 it.each([
-  { marketplace: true, restricted: false, methods: ['marketplace', 'github', 'local'] },
-  { marketplace: true, restricted: true, methods: ['marketplace'] },
-  { marketplace: false, restricted: false, methods: ['github', 'local'] },
-  { marketplace: false, restricted: true, methods: [] },
-])(
-  'offers $methods with marketplace=$marketplace and restricted=$restricted',
-  ({ marketplace, restricted, methods }) => {
-    renderEmpty({ marketplace, restricted })
-    for (const method of ['marketplace', 'github', 'local']) {
-      const button = screen.queryByRole('button', { name: `plugin.source.${method}` })
-      if (methods.includes(method)) expect(button).toBeInTheDocument()
-      else expect(button).not.toBeInTheDocument()
-    }
-  },
-)
+  { restricted: false, methods: ['github', 'local'] },
+  { restricted: true, methods: [] },
+])('offers $methods when restricted=$restricted', ({ restricted, methods }) => {
+  renderEmpty({ restricted })
+  for (const method of ['github', 'local']) {
+    const button = screen.queryByRole('button', { name: `plugin.source.${method}` })
+    if (methods.includes(method)) expect(button).toBeInTheDocument()
+    else expect(button).not.toBeInTheDocument()
+  }
+})
 
 it('hides installation actions and ignores file changes without install permission', () => {
   renderEmpty({ canInstall: false })
@@ -144,21 +126,6 @@ it('hides installation actions and ignores file changes without install permissi
   fireEvent.change(getFileInput(), { target: { files: [createFile('blocked.difypkg')] } })
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(requests.upload).not.toHaveBeenCalled()
-})
-
-it('opens the discovery tab from the marketplace action', async () => {
-  const user = userEvent.setup()
-  renderEmpty()
-  await user.click(screen.getByRole('button', { name: 'plugin.source.marketplace' }))
-  expect(screen.getByRole('region', { name: 'Discover marketplace' })).toBeInTheDocument()
-})
-
-it('uses the supplied marketplace navigation instead of switching tabs', async () => {
-  const user = userEvent.setup()
-  renderEmpty({ customNavigation: true })
-  await user.click(screen.getByRole('button', { name: 'plugin.source.marketplace' }))
-  expect(screen.getByRole('region', { name: 'Caller marketplace' })).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Discover marketplace' })).not.toBeInTheDocument()
 })
 
 it('opens, closes, and reopens the real GitHub installer', async () => {

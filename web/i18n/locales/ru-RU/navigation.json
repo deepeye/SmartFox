@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "Рабочий процесс как инструмент",
-  "mainNav.help.creatorCenter": "Центр авторов",
-  "mainNav.help.docs": "Документация",
   "mainNav.help.learnDify": "Изучить Dify",
   "mainNav.help.openMenu": "Открыть меню помощи",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "Детали приложения",
   "menus.apps": "Студия",
   "menus.datasets": "Знания",
-  "menus.exploreMarketplace": "Подробнее о Marketplace",
   "menus.plugins": "Интеграции",
   "menus.status": "бета",
   "menus.tools": "Инструменты",

@@ -1,23 +1,15 @@
 import type { ReactNode } from 'react'
 import type { Strategy } from './agent-strategy'
-import type {
-  ListProps,
-  ListRef,
-} from '@/app/components/workflow/block-selector/marketplace-plugin/list'
 import { cn } from '@langgenius/dify-ui/cn'
 import { Infotip, InfotipContent, InfotipTitle, InfotipTrigger } from '@langgenius/dify-ui/infotip'
 import { Popover, PopoverContent, PopoverTrigger } from '@langgenius/dify-ui/popover'
 import { useQuery } from '@tanstack/react-query'
 import dynamic from 'next/dynamic'
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchInput } from '@/app/components/base/search-input'
 import useGetIcon from '@/app/components/plugins/install-plugin/base/use-get-icon'
-import { useMarketplacePlugins } from '@/app/components/plugins/marketplace/hooks'
-import { PluginCategoryEnum } from '@/app/components/plugins/types'
-import PluginList from '@/app/components/workflow/block-selector/marketplace-plugin/list'
 import { useGetLanguage } from '@/context/i18n'
-import { useMarketplace } from '@/features/marketplace/client'
 import { renderI18nObject } from '@/i18n/metadata'
 import Link from '@/next/link'
 import { consoleQuery } from '@/service/console'
@@ -26,8 +18,6 @@ import ViewTypeSelect from '../../../block-selector/view-type-select'
 import { useStrategyInfo } from '../../agent/use-config'
 import { InstallPluginButton } from './install-plugin-button'
 import { SwitchPluginVersion } from './switch-plugin-version'
-
-const DEFAULT_TAGS: ListProps['tags'] = []
 
 const AgentStrategyList = dynamic(
   () => import('./agent-strategy-list').then((module) => module.AgentStrategyList),
@@ -66,8 +56,6 @@ type AgentStrategySelectorProps = {
 }
 
 export const AgentStrategySelector = memo((props: AgentStrategySelectorProps) => {
-  const marketplace = useMarketplace()
-
   const { value, onChange } = props
   const [open, setOpen] = useState(false)
   const [viewType, setViewType] = useState<ViewType>(ViewType.flat)
@@ -111,27 +99,6 @@ export const AgentStrategySelector = memo((props: AgentStrategySelectorProps) =>
     : undefined
   const { t } = useTranslation(['workflowAgent'])
 
-  const wrapElemRef = useRef<HTMLDivElement>(null)
-
-  const { queryPluginsWithDebounced: fetchPlugins, plugins: marketplacePlugins = [] } =
-    useMarketplacePlugins()
-  const notInstalledPlugins = useMemo(() => {
-    const installedPluginIds = new Set((providers.data ?? []).map((provider) => provider.plugin_id))
-    return marketplacePlugins.filter((plugin) => !installedPluginIds.has(plugin.plugin_id))
-  }, [marketplacePlugins, providers.data])
-
-  useEffect(() => {
-    if (!marketplace) return
-    if (query) {
-      fetchPlugins({
-        query,
-        category: PluginCategoryEnum.agent,
-      })
-    }
-  }, [marketplace, fetchPlugins, query])
-
-  const pluginRef = useRef<ListRef>(null)
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -159,7 +126,7 @@ export const AgentStrategySelector = memo((props: AgentStrategySelectorProps) =>
               {value?.agent_strategy_label ||
                 t(($) => $['nodes.agent.strategy.selectTip'], { ns: 'workflowAgent' })}
             </p>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ms-auto flex items-center gap-1">
               {showInstallButton && value?.plugin_unique_identifier && (
                 <InstallPluginButton
                   onClick={(e) => e.stopPropagation()}
@@ -227,10 +194,7 @@ export const AgentStrategySelector = memo((props: AgentStrategySelectorProps) =>
             />
             <ViewTypeSelect viewType={viewType} onChange={setViewType} />
           </header>
-          <div
-            className="relative flex w-full flex-col overflow-hidden md:max-h-75 xl:max-h-100 2xl:max-h-141"
-            ref={wrapElemRef}
-          >
+          <div className="relative flex w-full flex-col overflow-hidden md:max-h-75 xl:max-h-100 2xl:max-h-141">
             <AgentStrategyList
               providers={filteredProviders}
               viewType={viewType}
@@ -247,18 +211,6 @@ export const AgentStrategySelector = memo((props: AgentStrategySelectorProps) =>
               }}
               className="h-full max-h-full max-w-none overflow-y-auto"
             />
-            {marketplace && (
-              <PluginList
-                marketplace={marketplace}
-                ref={pluginRef}
-                wrapElemRef={wrapElemRef}
-                list={notInstalledPlugins}
-                searchText={query}
-                tags={DEFAULT_TAGS}
-                category={PluginCategoryEnum.agent}
-                disableMaxWidth
-              />
-            )}
           </div>
         </div>
       </PopoverContent>

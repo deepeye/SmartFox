@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "برای مشاهده طرح پارامتر کلیک کنید",
   "nodes.agent.installPlugin.cancel": "لغو",
-  "nodes.agent.installPlugin.changelog": "گزارش تغییرات",
   "nodes.agent.installPlugin.desc": "در حال نصب ادغام زیر",
   "nodes.agent.installPlugin.install": "نصب",
   "nodes.agent.installPlugin.title": "نصب ادغام",

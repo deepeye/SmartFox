@@ -21,7 +21,6 @@ import {
   useCanManageMCP,
   useCanManageTools,
 } from '@/app/components/tools/hooks/use-tool-permissions'
-import { BuiltinMarketplacePanel } from '@/app/components/tools/marketplace/builtin-marketplace-panel'
 import MCPList from '@/app/components/tools/mcp'
 import ProviderDetail from '@/app/components/tools/provider/detail'
 import { ToolProviderGrid } from '@/app/components/tools/tool-provider-grid'
@@ -29,7 +28,6 @@ import {
   selectToolCollections,
   selectToolsWithProvider,
 } from '@/app/components/tools/utils/query-select'
-import { useMarketplace } from '@/features/marketplace/client'
 import { consoleQuery } from '@/service/console'
 import { useCheckInstalled, useInvalidateInstalledPluginList } from '@/service/use-plugins'
 import { useToolProviderCategory } from './hooks/use-tool-provider-category'
@@ -52,7 +50,6 @@ const ProviderList = ({ category, contentInset = 'default', layout }: ProviderLi
   const { canDeletePlugin, canSetPluginPreferences, canUpdatePlugin } = usePluginSettingsAccess()
   const canManageTools = useCanManageTools()
   const canManageMCP = useCanManageMCP()
-  const marketplace = useMarketplace()
   const { activeTab, handleCategoryChange, isRouteCategory } = useToolProviderCategory(category)
   const contentPaddingClassName = toolsContentInsetClassNames[contentInset]
   const toolListFrameClassName = cn(contentPaddingClassName, toolsUnifiedContentFrameClassName)
@@ -224,15 +221,6 @@ const ProviderList = ({ category, contentInset = 'default', layout }: ProviderLi
             )}
           {isCollectionSearchEmpty && activeTab === 'builtin' && (
             <div className={cn('h-56 shrink-0', toolListFrameClassName)} />
-          )}
-          {marketplace && activeTab === 'builtin' && (
-            <BuiltinMarketplacePanel
-              marketplace={marketplace}
-              containerRef={containerRef}
-              contentInset={contentInset}
-              keywords={keywords}
-              tagFilterValue={tagFilterValue}
-            />
           )}
           {activeTab === 'mcp' && (
             <MCPList

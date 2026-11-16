@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Nhấp để xem sơ đồ tham số",
   "nodes.agent.installPlugin.cancel": "Hủy",
-  "nodes.agent.installPlugin.changelog": "Nhật ký thay đổi",
   "nodes.agent.installPlugin.desc": "Sắp cài đặt tích hợp sau",
   "nodes.agent.installPlugin.install": "Cài đặt",
   "nodes.agent.installPlugin.title": "Cài đặt Tích hợp",

@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "पैरामीटर स्कीमा देखने के लिए क्लिक करें",
   "nodes.agent.installPlugin.cancel": "रद्द करें",
-  "nodes.agent.installPlugin.changelog": "परिवर्तन लॉग",
   "nodes.agent.installPlugin.desc": "निम्नलिखित एकीकरण स्थापित करने वाले हैं",
   "nodes.agent.installPlugin.install": "स्थापित करें",
   "nodes.agent.installPlugin.title": "एकीकरण स्थापित करें",

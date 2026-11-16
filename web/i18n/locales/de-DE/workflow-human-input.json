@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Hinzugefügt",
   "nodes.humanInput.deliveryMethod.contactTip1": "Fehlt Ihnen eine Zustellmethode, die Sie benötigen?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Teilen Sie es uns unter <email>support@dify.ai</email> mit.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Alle Mitglieder ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Inhalt",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Der Inhalt muss {{field}} enthalten",

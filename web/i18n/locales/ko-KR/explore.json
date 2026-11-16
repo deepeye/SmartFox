@@ -7,7 +7,6 @@
   "apps.description": "커뮤니티와 Dify 팀이 만든 바로 사용할 수 있는 템플릿입니다.",
   "apps.resultNum": "{{num}}개 결과",
   "apps.title": "템플릿",
-  "apps.viewMore": "더보기",
   "banner.carouselLabel": "추천 콘텐츠",
   "banner.greeting": "다시 오신 것을 환영합니다, {{name}} 👋",
   "banner.startRotation": "슬라이드 자동 전환 시작",

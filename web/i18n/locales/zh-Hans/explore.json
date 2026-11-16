@@ -7,7 +7,6 @@
   "apps.description": "来自社区和 SmartFox 团队的开箱即用模板。",
   "apps.resultNum": "{{num}} 个结果",
   "apps.title": "模板",
-  "apps.viewMore": "查看更多",
   "banner.carouselLabel": "精选内容",
   "banner.greeting": "欢迎回来，{{name}} 👋",
   "banner.startRotation": "开始幻灯片轮播",

@@ -22,13 +22,8 @@ import { useMediaQuery } from '@langgenius/dify-ui/use-media-query'
 import { Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UpdateSettingDialog } from '@/app/components/header/account-setting/update-setting-dialog'
-import {
-  buildIntegrationPath,
-  buildMarketplaceUrlPathByIntegrationSection,
-  toolCategoryBySection,
-} from '@/app/components/integrations/routes'
+import { buildIntegrationPath, toolCategoryBySection } from '@/app/components/integrations/routes'
 import { useDocLink } from '@/context/i18n'
-import { useMarketplace } from '@/features/marketplace/client'
 import useDocumentTitle from '@/hooks/use-document-title'
 import Link from '@/next/link'
 import { useRouter } from '@/next/navigation'
@@ -201,8 +196,6 @@ export default function IntegrationsPage({
         <UpdateSettingDialog category={pluginSettingCategory} />
       </div>
     ) : undefined
-  const marketplace = useMarketplace()
-  const marketplaceUrlPath = buildMarketplaceUrlPathByIntegrationSection(section)
   const headerDescription =
     integrationHeader?.description ??
     (section === 'provider'
@@ -220,15 +213,6 @@ export default function IntegrationsPage({
     ) : (
       headerDescription
     )
-  const handleSwitchToMarketplace = () => {
-    if (!marketplace) return
-
-    window.open(
-      marketplace.page(marketplaceUrlPath, undefined, window.location.origin),
-      '_blank',
-      'noopener,noreferrer',
-    )
-  }
   const handleSelectSection = (nextSection: IntegrationSection) => {
     setNavigationOpenedOn(null)
     if (onSectionChange) {
@@ -292,7 +276,6 @@ export default function IntegrationsPage({
             <IntegrationSidebarActions
               canManagement={canInstallPlugin}
               installContextCategory={getPluginCategoryBySection(section)}
-              onSwitchToMarketplace={handleSwitchToMarketplace}
             />
           )}
           {!showInstallAction && reserveInstallActionSlot && (
@@ -421,7 +404,6 @@ export default function IntegrationsPage({
                 scrollAreaLabel={scrollAreaLabel}
                 providerSearchText={providerSearchText}
                 onProviderSearchTextChange={setProviderSearchText}
-                onSwitchToMarketplace={handleSwitchToMarketplace}
                 canInstallPlugin={canInstallPlugin}
                 canDeletePlugin={canDeletePlugin}
                 isInstallPermissionLoading={isReferenceSettingLoading}
@@ -443,7 +425,6 @@ export default function IntegrationsPage({
                 description={headerDescriptionWithLink}
                 providerSearchText={providerSearchText}
                 onProviderSearchTextChange={setProviderSearchText}
-                onSwitchToMarketplace={handleSwitchToMarketplace}
                 canInstallPlugin={canInstallPlugin}
                 canDeletePlugin={canDeletePlugin}
                 isInstallPermissionLoading={isReferenceSettingLoading}

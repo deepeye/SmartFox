@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { SearchInput } from '@/app/components/base/search-input'
 import { usePluginSettingsAccess } from '@/app/components/plugins/plugin-page/use-reference-setting'
 import { PluginCategoryEnum } from '@/app/components/plugins/types'
-import { useMarketplace } from '@/features/marketplace/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { consoleQuery } from '@/service/console'
 import { UpdateSettingDialog } from '../update-setting-dialog'
@@ -33,7 +32,6 @@ type SystemModelConfigStatus =
 
 type Props = Readonly<{
   layout?: (parts: { body: ReactNode; toolbar: ReactNode }) => ReactNode
-  onOpenMarketplace?: () => void
   onSearchTextChange?: (value: string) => void
   searchText: string
   stickyToolbar?: boolean
@@ -49,7 +47,6 @@ export type ModelProviderPluginSummary = ModelProviderPluginSummaryResponse & {
 
 const ModelProviderPage = ({
   layout,
-  onOpenMarketplace,
   onSearchTextChange,
   searchText,
   stickyToolbar,
@@ -90,32 +87,13 @@ const ModelProviderPage = ({
   const providers = providerSummary?.data ?? EMPTY_MODEL_PROVIDERS
   const modelProviderPlugins = providerSummary?.plugins ?? EMPTY_MODEL_PROVIDER_PLUGINS
 
-  const marketplacePluginIds = useMemo(
-    () =>
-      Object.values(modelProviderPlugins)
-        .filter((plugin) => plugin.source === 'marketplace')
-        .map((plugin) => plugin.plugin_id),
-    [modelProviderPlugins],
-  )
-  const { data: latestVersionData } = useQuery(
-    consoleQuery.workspaces.current.plugin.list.latestVersions.post.queryOptions({
-      input: { body: { plugin_ids: marketplacePluginIds } },
-      enabled: !!marketplacePluginIds.length,
-    }),
-  )
   const pluginSummaryMap = useMemo(() => {
     const map = new Map<string, ModelProviderPluginSummary>()
     for (const plugin of Object.values(modelProviderPlugins)) {
-      const latestVersion = latestVersionData?.versions[plugin.plugin_id]
-      map.set(plugin.plugin_id, {
-        ...plugin,
-        latestVersion: latestVersion?.version,
-        latestUniqueIdentifier: latestVersion?.unique_identifier,
-      })
+      map.set(plugin.plugin_id, plugin)
     }
     return map
-  }, [latestVersionData, modelProviderPlugins])
-  const marketplace = useMarketplace()
+  }, [modelProviderPlugins])
   const isDefaultModelLoading =
     isTextGenerationDefaultModelLoading ||
     isEmbeddingsDefaultModelLoading ||
@@ -186,7 +164,6 @@ const ModelProviderPage = ({
         notConfigured={showWarning}
         isLoading={isDefaultModelLoading}
         hideProviderSettingsFooter={hideSystemModelSelectorProviderSettingsFooter}
-        onOpenMarketplace={onOpenMarketplace}
       />
     )
   }
@@ -274,10 +251,7 @@ const ModelProviderPage = ({
       showEmptyProvider={showEmptyProvider}
       showConfiguredProviders={showConfiguredProviders}
       showNotConfiguredProviders={showNotConfiguredProviders}
-      marketplace={marketplace}
-      searchText={searchText}
       pluginSummaryMap={pluginSummaryMap}
-      onOpenMarketplace={onOpenMarketplace}
     />
   )
 

@@ -57,7 +57,6 @@ type ModelSelectorBaseProps = {
   showDeprecatedWarnIcon?: boolean
   hideProviderSettingsFooter?: boolean
   onConfigureEmptyState?: () => void
-  onOpenMarketplace?: () => void
   showModelMeta?: boolean
   modelPredicate?: ModelSelectorModelPredicate
   modelSuggestionPredicate?: ModelSelectorModelPredicate
@@ -94,7 +93,6 @@ function ModelSelectorRoot({
   showDeprecatedWarnIcon = true,
   hideProviderSettingsFooter,
   onConfigureEmptyState,
-  onOpenMarketplace,
   showModelMeta,
   modelPredicate,
   modelSuggestionPredicate,
@@ -214,7 +212,6 @@ function ModelSelectorRoot({
                   : undefined
               }
               onConfigureEmptyState={handleConfigureEmptyState}
-              onOpenMarketplace={onOpenMarketplace}
               onInputValueChange={setInputValue}
               onSelect={handleSelect}
               onHide={handleHide}

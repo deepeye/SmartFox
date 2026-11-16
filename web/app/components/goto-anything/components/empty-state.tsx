@@ -7,13 +7,11 @@ const noResultsKeys: Partial<
   Record<
     ScopeSelection,
     | 'gotoAnything.emptyState.noAppsFound'
-    | 'gotoAnything.emptyState.noPluginsFound'
     | 'gotoAnything.emptyState.noKnowledgeBasesFound'
     | 'gotoAnything.emptyState.noWorkflowNodesFound'
   >
 > = {
   '@app': 'gotoAnything.emptyState.noAppsFound',
-  '@plugin': 'gotoAnything.emptyState.noPluginsFound',
   '@knowledge': 'gotoAnything.emptyState.noKnowledgeBasesFound',
   '@node': 'gotoAnything.emptyState.noWorkflowNodesFound',
 }

@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "วิธี",
   "overview.appInfo.customize.way1.name": "แยกรหัสไคลเอ็นต์ แก้ไข และปรับใช้กับ Vercel (แนะนํา)",
   "overview.appInfo.customize.way1.step1": "แยกรหัสไคลเอ็นต์และแก้ไข",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-Web ไคลเอ็นต์",
   "overview.appInfo.customize.way1.step1Tip": "คลิกที่นี่เพื่อแยกซอร์สโค้ดลงในบัญชี GitHub ของคุณและแก้ไขโค้ด",
   "overview.appInfo.customize.way1.step2": "ปรับใช้กับ Vercel",
   "overview.appInfo.customize.way1.step2Operation": "นําเข้าที่เก็บข้อมูล",

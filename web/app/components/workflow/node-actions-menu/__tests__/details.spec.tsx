@@ -54,9 +54,6 @@ vi.mock('@/service/use-plugins', () => ({
   useFeaturedToolsRecommendations: () => ({ plugins: [], isLoading: false }),
   useFeaturedTriggersRecommendations: () => ({ plugins: [], isLoading: false }),
 }))
-vi.mock('@/app/components/plugins/marketplace/query', () => ({
-  useMarketplacePlugins: () => ({ data: undefined }),
-}))
 vi.mock('@/service/use-triggers', () => ({
   useAllTriggerPlugins: () => ({ data: [] }),
   useInvalidateAllTriggerPlugins: () => vi.fn(),

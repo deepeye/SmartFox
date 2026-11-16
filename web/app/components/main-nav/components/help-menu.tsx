@@ -10,7 +10,6 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLinkItem,
   MenuSeparator,
   MenuTrigger,
 } from '@langgenius/dify-ui/menu'
@@ -24,10 +23,7 @@ import {
   useSetLearnDifyHidden,
 } from '@/app/components/explore/learn-dify/storage'
 import Compliance from '@/app/components/header/account-menu/compliance'
-import {
-  ExternalLinkIndicator,
-  MenuItemContent,
-} from '@/app/components/header/account-menu/menu-item-content'
+import { MenuItemContent } from '@/app/components/header/account-menu/menu-item-content'
 import { trackStepByStepTourEvent } from '@/app/components/step-by-step-tour/analytics'
 import {
   disableStepByStepTourForCurrentWorkspaceAtom,
@@ -45,7 +41,6 @@ import {
 } from '@/context/workspace-state'
 import { env } from '@/env'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
-import { useMarketplace } from '@/features/marketplace/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { consoleQuery } from '@/service/console'
 import styles from './help-menu.module.css'
@@ -89,7 +84,6 @@ const MenuSwitchIndicator = ({ checked }: { checked: boolean }) => (
 
 const HelpMenu = ({ triggerIcon, triggerClassName, triggerRef, triggerSize }: HelpMenuProps) => {
   const { t } = useTranslation(['common', 'navigation'])
-  const marketplace = useMarketplace()
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
   const { data: profileMeta } = useSuspenseQuery({
     ...userProfileQueryOptions(),
@@ -230,20 +224,6 @@ const HelpMenu = ({ triggerIcon, triggerClassName, triggerRef, triggerSize }: He
             </MenuGroup>
             <MenuSeparator className="my-0!" />
             <MenuGroup className="py-1">
-              {marketplace && (
-                <MenuLinkItem
-                  href={marketplace.creatorCenter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-8 gap-1 px-3 py-1.5"
-                >
-                  <MenuItemContent
-                    iconClassName="i-ri-user-star-line"
-                    label={t(($) => $['mainNav.help.creatorCenter'], { ns: 'navigation' })}
-                    trailing={<ExternalLinkIndicator />}
-                  />
-                </MenuLinkItem>
-              )}
               {env.NEXT_PUBLIC_SITE_ABOUT !== 'hide' && (
                 <MenuItem className="h-8 gap-1 px-3 py-1.5" onClick={() => setAboutOpen(true)}>
                   <MenuItemContent

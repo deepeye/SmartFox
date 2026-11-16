@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” अब Agent ज्ञान आधार है",
   "upgrade.completeTitle": "अपग्रेड पूरा हुआ",
-  "upgrade.contactSupport": "सहायता से संपर्क करें",
   "upgrade.dialogAvailability": "अपग्रेड के बाद, <strong>पारंपरिक ज्ञान आधार और Agent ज्ञान आधार दोनों का उपयोग जारी रखा जा सकता है</strong>",
   "upgrade.dialogDescription": "यह दस्तावेज़ों और संबंधित सेटिंग्स को बनाए रखते हुए <legacy>पारंपरिक ज्ञान आधार</legacy> को <new>Agent ज्ञान आधार</new> में अपग्रेड करता है। पूरा होने पर आपको अपने-आप Agent ज्ञान आधार पर ले जाया जाएगा।",
   "upgrade.dialogDuration": "आकार के अनुसार इसमें कुछ मिनट से कुछ घंटे लग सकते हैं। प्रगति ज्ञान आधार के कार्ड पर दिखाई जाती है",

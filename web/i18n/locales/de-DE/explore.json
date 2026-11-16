@@ -7,7 +7,6 @@
   "apps.description": "Sofort nutzbare Vorlagen aus der Community und vom Dify-Team.",
   "apps.resultNum": "{{num}} Ergebnisse",
   "apps.title": "Vorlagen",
-  "apps.viewMore": "Mehr anzeigen",
   "banner.carouselLabel": "Hervorgehobene Inhalte",
   "banner.greeting": "Willkommen zurück, {{name}} 👋",
   "banner.startRotation": "Folienrotation starten",

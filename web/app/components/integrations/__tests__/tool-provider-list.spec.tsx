@@ -58,7 +58,6 @@ const api = vi.hoisted(() => ({
     vi.fn<
       typeof import('@/service/console').consoleClient.workspaces.current.toolProvider.mcp.delete
     >(),
-  collections: vi.fn<typeof import('@/service/marketplace').marketplaceClient.collections>(),
 }))
 
 vi.mock('@/service/console', async (importOriginal) => {
@@ -111,13 +110,6 @@ vi.mock('@/service/console', async (importOriginal) => {
         },
       }),
     }),
-  }
-})
-vi.mock('@/service/marketplace', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/service/marketplace')>()
-  return {
-    ...actual,
-    marketplaceClient: { ...actual.marketplaceClient, collections: api.collections },
   }
 })
 vi.mock('@/next/navigation', async (importOriginal) => ({
@@ -210,7 +202,6 @@ type RenderOptions = {
   customTools?: typeof builtin
   workflowTools?: typeof builtin
   pending?: boolean
-  marketplace?: boolean
 }
 const renderProviderList = ({
   category,
@@ -220,11 +211,10 @@ const renderProviderList = ({
   customTools = [custom],
   workflowTools = [workflow],
   pending = false,
-  marketplace = false,
 }: RenderOptions = {}) => {
   const { wrapper: Wrapper, queryClient } = createConsoleQueryWrapper({
     workspacePermissionKeys: permissions,
-    systemFeatures: { enable_marketplace: marketplace, rbac_enabled: true },
+    systemFeatures: { enable_marketplace: false, rbac_enabled: true },
   })
   seedModelProviderQueries(queryClient)
   if (!pending) {
@@ -271,7 +261,6 @@ beforeEach(() => {
     schema_type: 'openapi',
   })
   api.deleteMCP.mockReset().mockResolvedValue({ result: 'success' })
-  api.collections.mockReset().mockResolvedValue({ data: { collections: [] } })
 })
 afterEach(async () => {
   await act(async () => cleanup())
@@ -508,13 +497,11 @@ it.each([
   expect(api.authorizeMCP).toHaveBeenCalledTimes(1)
 })
 
-it('discards an unfinished MCP creation when cancelled and keeps the documentation link available', async () => {
+it('discards an unfinished MCP creation when cancelled', async () => {
   const user = userEvent.setup()
   renderProviderList({ searchParams: { category: 'mcp' }, providers: [] })
-  expect(screen.getByRole('link', { name: 'tools.mcp.create.cardLink' })).toHaveAttribute(
-    'href',
-    expect.stringContaining('/workspace/tools#mcp'),
-  )
+  expect(screen.queryByText('tools.mcp.create.cardLink')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'tools.mcp.create.cardLink' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'tools.mcp.create.cardTitle' }))
   let form = await screen.findByRole('dialog', { name: 'tools.mcp.modal.title' })
   await user.type(within(form).getByRole('textbox', { name: 'tools.mcp.modal.name' }), 'Unfinished')
@@ -566,32 +553,6 @@ it.each([
   },
 )
 
-it.each([
-  { category: 'builtin', marketplace: false },
-  { category: 'api', marketplace: true },
-] as const)(
-  'does not load marketplace for $category when enabled=$marketplace',
-  async (options) => {
-    renderProviderList(options)
-    await act(async () => {})
-    expect(screen.queryByText('plugin.marketplace.moreFrom')).not.toBeInTheDocument()
-    expect(api.collections).not.toHaveBeenCalled()
-  },
-)
-
-it('loads the tool marketplace when the user expands it', async () => {
-  const user = userEvent.setup()
-  renderProviderList({ marketplace: true })
-  await user.click(screen.getByRole('button', { name: 'plugin.marketplace.moreFrom' }))
-  await waitFor(() =>
-    expect(api.collections).toHaveBeenCalledWith(
-      { query: expect.objectContaining({ category: 'tool', exclude: [] }) },
-      expect.anything(),
-    ),
-  )
-  expect(screen.getByText('plugin.marketplace.moreFrom')).toBeInTheDocument()
-})
-
 it('loads an installed plugin detail and closes it without losing the catalog', async () => {
   const user = userEvent.setup()
   renderProviderList({ providers: [pluginProvider], permissions: [] })
@@ -635,13 +596,11 @@ it('uninstalls a plugin from its real details and refreshes the tool catalog', a
   expect(screen.queryByRole('button', { name: /Installed Plugin/ })).not.toBeInTheDocument()
 })
 
-it('discards an unfinished custom tool and links to the API tool documentation', async () => {
+it('discards an unfinished custom tool', async () => {
   const user = userEvent.setup()
   renderProviderList({ category: 'api', customTools: [] })
-  expect(screen.getByRole('link', { name: 'tools.swaggerAPIAsToolTip' })).toHaveAttribute(
-    'href',
-    expect.stringContaining('/workspace/tools#swagger-api'),
-  )
+  expect(screen.queryByText('tools.swaggerAPIAsToolTip')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'tools.swaggerAPIAsToolTip' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'tools.createSwaggerAPIAsTool' }))
   let form = await screen.findByRole('dialog', { name: 'tools.createTool.title' })
   await user.type(

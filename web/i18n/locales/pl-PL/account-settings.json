@@ -26,8 +26,6 @@
   "account.delete": "Usuń konto",
   "account.deleteLabel": "Aby potwierdzić, wpisz poniżej swój adres e-mail",
   "account.deletePlaceholder": "Podaj swój adres e-mail",
-  "account.deletePrivacyLink": "Polityka prywatności.",
-  "account.deletePrivacyLinkTip": "Aby uzyskać więcej informacji o tym, jak postępujemy z Twoimi danymi, zapoznaj się z naszą",
   "account.deleteSuccessTip": "Twoje konto potrzebuje czasu na dokończenie usuwania. Wyślemy Ci wiadomość e-mail, gdy wszystko będzie gotowe.",
   "account.deleteTip": "Usunięcie konta spowoduje trwałe usunięcie wszystkich danych i nie będzie można ich odzyskać.",
   "account.editName": "Edytuj nazwę",

@@ -55,11 +55,9 @@ function PermissionTooltipWrapper({
 export function IntegrationSidebarActions({
   canManagement,
   installContextCategory,
-  onSwitchToMarketplace,
 }: {
   canManagement: boolean
   installContextCategory?: PluginCategoryEnum
-  onSwitchToMarketplace: () => void
 }) {
   const { t } = useTranslation(['plugin'])
 
@@ -69,7 +67,6 @@ export function IntegrationSidebarActions({
       installContextCategory={installContextCategory}
       installLabel={t(($) => $.installAction, { ns: 'plugin' })}
       permissionTooltip={t(($) => $['privilege.noInstallPermissionTooltip'], { ns: 'plugin' })}
-      onSwitchToMarketplace={onSwitchToMarketplace}
     />
   )
 }
@@ -79,13 +76,11 @@ function IntegrationSidebarInstallActions({
   installContextCategory,
   installLabel,
   permissionTooltip,
-  onSwitchToMarketplace,
 }: {
   canManagement: boolean
   installContextCategory?: PluginCategoryEnum
   installLabel: string
   permissionTooltip: string
-  onSwitchToMarketplace: () => void
 }) {
   const actionRowRef = useRef<HTMLDivElement>(null)
 
@@ -105,7 +100,6 @@ function IntegrationSidebarInstallActions({
           popupClassName="w-[200px]"
           installContextCategory={installContextCategory}
           showTriggerArrow={false}
-          onSwitchToMarketplaceTab={onSwitchToMarketplace}
         />
       </PermissionTooltipWrapper>
       <PluginTasks animatedSlot anchor={() => actionRowRef.current} />

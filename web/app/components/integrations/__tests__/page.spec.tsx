@@ -318,11 +318,11 @@ it('preserves the host title in settings and updates it for route navigation', (
   expect(document.title).toBe('Workspace settings - Dify')
   view.rerender(<IntegrationsPage section="provider" syncDocumentTitle />)
   expect(document.title).toBe(
-    'navigation.settings.provider · navigation.mainNav.integrations - Dify',
+    'navigation.settings.provider · navigation.mainNav.integrations - SmartFox',
   )
   view.rerender(<IntegrationsPage section="data-source" syncDocumentTitle />)
   expect(document.title).toBe(
-    'navigation.settings.dataSource · navigation.mainNav.integrations - Dify',
+    'navigation.settings.dataSource · navigation.mainNav.integrations - SmartFox',
   )
 })
 
@@ -398,33 +398,6 @@ it.each([
   expect(screen.getByRole('link', { name: heading })).toHaveAttribute('aria-current', 'page')
 })
 
-it.each([
-  ['provider', '/plugins/model'],
-  ['data-source', '/plugins/datasource'],
-] as const)('opens the %s marketplace from its actual section action', async (section, path) => {
-  const user = userEvent.setup()
-  renderPage({ props: { section } })
-  const action = 'plugin.marketplace.difyMarketplace'
-  await user.click(await screen.findByRole('button', { name: action }))
-  expect(window.open).toHaveBeenCalledWith(
-    expect.stringContaining(`${path}?source=`),
-    '_blank',
-    'noopener,noreferrer',
-  )
-})
-
-it('opens the category marketplace path from the install menu', async () => {
-  const user = userEvent.setup()
-  renderPage({ props: { section: 'trigger' } })
-  await user.click(await screen.findByRole('button', { name: 'plugin.installAction' }))
-  await user.click(screen.getByRole('menuitem', { name: 'plugin.source.marketplace' }))
-  expect(window.open).toHaveBeenCalledExactlyOnceWith(
-    expect.stringContaining('/plugins/trigger?source='),
-    '_blank',
-    'noopener,noreferrer',
-  )
-})
-
 it('saves category-specific automatic update settings from the toolbar', async () => {
   const user = userEvent.setup()
   renderPage({ props: { section: 'trigger' } })
@@ -455,19 +428,16 @@ it('shows a real remote debug connection from the sidebar', async () => {
   await user.click(await screen.findByRole('button', { name: 'plugin.debugInfo.title' }))
   const dialog = screen.getByRole('dialog', { name: 'plugin.debugInfo.title' })
   expect(within(dialog).getByText('localhost:5003')).toBeInTheDocument()
-  expect(within(dialog).getByRole('link', { name: 'plugin.debugInfo.viewDocs' })).toHaveAttribute(
-    'href',
-    expect.stringContaining('remote-debug-a-plugin'),
-  )
+  expect(within(dialog).getByText('plugin.debugInfo.viewDocs')).toBeInTheDocument()
+  expect(
+    within(dialog).queryByRole('link', { name: 'plugin.debugInfo.viewDocs' }),
+  ).not.toBeInTheDocument()
 })
 
 it('hides install, debug, and settings actions for a reader without requesting debug credentials', async () => {
   renderPage({ props: { section: 'trigger' }, workspacePermissionKeys: [] })
   await screen.findByText('plugin.list.noTriggerFound')
   expect(screen.queryByRole('button', { name: 'plugin.installAction' })).not.toBeInTheDocument()
-  expect(
-    screen.queryByRole('button', { name: 'plugin.source.marketplace' }),
-  ).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'plugin.debugInfo.title' })).not.toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: /plugin.autoUpdate.autoUpdate/ }),

@@ -7,7 +7,6 @@
   "apps.description": "Ready-to-use templates from the community and SmartFox team.",
   "apps.resultNum": "{{num}} results",
   "apps.title": "Templates",
-  "apps.viewMore": "View more",
   "banner.carouselLabel": "Featured content",
   "banner.greeting": "Welcome back, {{name}}👋",
   "banner.startRotation": "Start slide rotation",

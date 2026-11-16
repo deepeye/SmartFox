@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” เป็นฐานความรู้ Agent แล้ว",
   "upgrade.completeTitle": "อัปเกรดเสร็จสมบูรณ์",
-  "upgrade.contactSupport": "ติดต่อฝ่ายสนับสนุน",
   "upgrade.dialogAvailability": "หลังอัปเกรด <strong>ฐานความรู้แบบดั้งเดิมและฐานความรู้ Agent ยังคงใช้งานได้ทั้งคู่</strong>",
   "upgrade.dialogDescription": "การดำเนินการนี้จะอัปเกรด<legacy>ฐานความรู้แบบดั้งเดิม</legacy>เป็น<new>ฐานความรู้ Agent</new> พร้อมย้ายเอกสารและการตั้งค่าที่เกี่ยวข้อง แล้วพาคุณไปยังฐานความรู้ Agent โดยอัตโนมัติ",
   "upgrade.dialogDuration": "ใช้เวลาตั้งแต่ไม่กี่นาทีถึงหลายชั่วโมงตามขนาด ความคืบหน้าจะแสดงบนการ์ดฐานความรู้",

@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "टूल के रूप में कार्यप्रवाह",
-  "mainNav.help.creatorCenter": "क्रिएटर केंद्र",
-  "mainNav.help.docs": "दस्तावेज़",
   "mainNav.help.learnDify": "Dify सीखें",
   "mainNav.help.openMenu": "सहायता मेनू खोलें",
   "mainNav.help.stepByStepTour": "Step-by-step टूर",
@@ -24,7 +22,6 @@
   "menus.appDetail": "ऐप विवरण",
   "menus.apps": "स्टूडियो",
   "menus.datasets": "ज्ञान",
-  "menus.exploreMarketplace": "मार्केटप्लेस का अन्वेषण करें",
   "menus.plugins": "एकीकरण",
   "menus.status": "बीटा",
   "menus.tools": "उपकरण",

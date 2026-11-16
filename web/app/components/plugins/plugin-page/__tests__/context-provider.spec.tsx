@@ -3,32 +3,19 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { createConsoleQueryWrapper } from '@/test/console/query-data'
 import { usePluginPageContext } from '../context'
 import { PluginPageContextProvider } from '../context-provider'
 
 vi.mock('../../hooks', () => ({
   PLUGIN_PAGE_TABS_MAP: {
     plugins: 'plugins',
-    marketplace: 'discover',
   },
-  usePluginPageTabs: () => [
-    { value: 'plugins', text: 'Plugins' },
-    { value: 'discover', text: 'Discover' },
-  ],
+  usePluginPageTabs: () => [{ value: 'plugins', text: 'Plugins' }],
 }))
 
-const renderWithProviders = (
-  ui: ReactElement,
-  options: { enableMarketplace: boolean; searchParams?: string } = { enableMarketplace: true },
-) => {
-  const { wrapper: ConsoleQueryWrapper } = createConsoleQueryWrapper({
-    systemFeatures: { enable_marketplace: options.enableMarketplace },
-  })
+const renderWithProviders = (ui: ReactElement, searchParams = '') => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <ConsoleQueryWrapper>
-      <NuqsTestingAdapter searchParams={options.searchParams ?? ''}>{children}</NuqsTestingAdapter>
-    </ConsoleQueryWrapper>
+    <NuqsTestingAdapter searchParams={searchParams}>{children}</NuqsTestingAdapter>
   )
   return render(ui, { wrapper: Wrapper })
 }
@@ -59,12 +46,11 @@ describe('PluginPageContextProvider', () => {
     vi.clearAllMocks()
   })
 
-  it('filters out the marketplace tab when the feature is disabled', () => {
+  it('exposes only the plugins tab', () => {
     renderWithProviders(
       <PluginPageContextProvider>
         <Consumer />
       </PluginPageContextProvider>,
-      { enableMarketplace: false },
     )
 
     expect(screen.getByRole('status', { name: 'Available tabs' })).toHaveTextContent('1')
@@ -77,7 +63,7 @@ describe('PluginPageContextProvider', () => {
       <PluginPageContextProvider>
         <Consumer />
       </PluginPageContextProvider>,
-      { enableMarketplace: true, searchParams: '?tab=discover' },
+      '?tab=discover',
     )
 
     await user.click(screen.getByRole('button', { name: 'select builtin tool' }))
@@ -91,6 +77,6 @@ describe('PluginPageContextProvider', () => {
     expect(screen.getByRole('status', { name: 'Selected item' })).toHaveTextContent(
       'plugin:plugin-1',
     )
-    expect(screen.getByRole('status', { name: 'Available tabs' })).toHaveTextContent('2')
+    expect(screen.getByRole('status', { name: 'Available tabs' })).toHaveTextContent('1')
   })
 })

@@ -253,10 +253,6 @@ const renderModelProviderPage = (
   )
 }
 
-vi.mock('../install-from-marketplace', () => ({
-  default: () => <div data-testid="install-from-marketplace" />,
-}))
-
 vi.mock('../provider-added-card', () => ({
   default: ({
     notConfigured,
@@ -394,7 +390,6 @@ describe('ModelProviderPage', () => {
     })
     expect(autoUpdateButton).toBeInTheDocument()
     expect(systemModelSelector).toBeInTheDocument()
-    expect(screen.getByTestId('install-from-marketplace')).toBeInTheDocument()
   })
 
   it('should skip system model settings without plugin preference access', () => {
@@ -595,7 +590,6 @@ describe('ModelProviderPage', () => {
 
     expect(screen.getByRole('status', { name: 'common.loading' })).toBeInTheDocument()
     expect(screen.queryByTestId('provider-card')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('install-from-marketplace')).not.toBeInTheDocument()
     expect(
       screen.queryByText('modelProvider.modelProvider.emptyProviderTitle'),
     ).not.toBeInTheDocument()
@@ -620,12 +614,6 @@ describe('ModelProviderPage', () => {
       screen.queryByText('modelProvider.modelProvider.emptyProviderTitle'),
     ).not.toBeInTheDocument()
     expect(screen.queryByText('modelProvider.modelProvider.toBeConfigured')).not.toBeInTheDocument()
-  })
-
-  it('should hide marketplace section when marketplace feature is disabled', () => {
-    renderModelProviderPage({ enableMarketplace: false })
-
-    expect(screen.queryByTestId('install-from-marketplace')).not.toBeInTheDocument()
   })
 
   describe('system model config status', () => {

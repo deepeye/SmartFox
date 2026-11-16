@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "jalan",
   "overview.appInfo.customize.way1.name": "Fork kode klien, modifikasi dan terapkan ke Vercel (disarankan)",
   "overview.appInfo.customize.way1.step1": "Fork kode klien dan modifikasi",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "Klik di sini untuk melakukan fork kode sumber ke akun GitHub Anda dan memodifikasi kode",
   "overview.appInfo.customize.way1.step2": "Terapkan ke Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Impor repositori",

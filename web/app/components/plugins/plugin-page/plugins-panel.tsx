@@ -12,7 +12,6 @@ import PluginDetailPanel from '@/app/components/plugins/plugin-detail-panel'
 import { STEP_BY_STEP_TOUR_TARGETS } from '@/app/components/step-by-step-tour/target-registry'
 import ProviderDetail from '@/app/components/tools/provider/detail'
 import { useGetLanguage } from '@/context/i18n'
-import { useMarketplace } from '@/features/marketplace/client'
 import { renderI18nObject } from '@/i18n/metadata'
 import {
   normalizePluginCategoryListLanguage,
@@ -65,7 +64,6 @@ type PluginsPanelProps = {
   contentInset?: PluginPageContentInset
   fixedCategory?: PluginCategoryEnum
   layout?: (parts: { body: ReactNode; toolbar: ReactNode }) => ReactNode
-  onSwitchToMarketplace?: () => void
   toolbarAction?: ReactNode
 }
 
@@ -76,7 +74,6 @@ const PluginsPanel = ({
   contentInset = 'default',
   fixedCategory,
   layout,
-  onSwitchToMarketplace,
   toolbarAction,
 }: PluginsPanelProps) => {
   const { t } = useTranslation(['plugin'])
@@ -105,7 +102,6 @@ const PluginsPanel = ({
         : undefined,
     [filters.searchQuery, filters.tags, isIntegrationCategoryPage, locale, supportsTagFilter],
   )
-  const marketplace = useMarketplace()
   const {
     data: pluginList,
     isLoading: isPluginListLoading,
@@ -192,8 +188,6 @@ const PluginsPanel = ({
   }, [currentBuiltinToolID, filteredBuiltinTools])
 
   const handleDetailHide = () => setSelectedItem(undefined)
-  const hasToolMarketplacePanel = marketplace !== null && isToolIntegrationPage
-  const categoryMarketplace = marketplace && hasEmbeddedMarketplace ? fixedCategory : undefined
   const contentPaddingClassName = pluginPageContentInsetClassNames[contentInset]
   const contentFrameClassName = cn(
     pluginPageContentFrameClassNames[contentInset],
@@ -246,15 +240,11 @@ const PluginsPanel = ({
       {isPluginListLoading && <PluginListSkeleton contentFrameClassName={contentFrameClassName} />}
       {!isPluginListLoading && (
         <>
-          {hasVisiblePlugins ||
-          hasVisibleBuiltinTools ||
-          hasToolMarketplacePanel ||
-          hasEmbeddedMarketplace ? (
+          {hasVisiblePlugins || hasVisibleBuiltinTools || hasEmbeddedMarketplace ? (
             <PluginsPanelResults
               autoLoadNextPage={isIntegrationCategoryPage}
               containerRef={containerRef}
               contentFrameClassName={contentFrameClassName}
-              contentInset={contentInset}
               currentBuiltinToolID={currentBuiltinToolID}
               firstBuiltinToolTarget={
                 isToolIntegrationPage
@@ -268,22 +258,17 @@ const PluginsPanel = ({
               }
               filteredBuiltinTools={filteredBuiltinTools}
               filteredList={filteredList}
-              hasToolMarketplacePanel={hasToolMarketplacePanel}
-              marketplace={marketplace}
               hasVisibleBuiltinTools={hasVisibleBuiltinTools}
               hasVisiblePlugins={hasVisiblePlugins}
               hasEmbeddedMarketplace={hasEmbeddedMarketplace}
               isFetching={isFetching}
               isLastPage={isLastPage}
-              keywords={filters.searchQuery}
               loadNextPage={loadNextPage}
               scrollAreaLabel={scrollAreaLabel}
               onSelectBuiltinTool={(id) => setSelectedItem({ type: 'builtinTool', id })}
-              tagFilterValue={filters.tags}
               canDeletePlugin={canDeletePlugin}
               canUpdatePlugin={canUpdatePlugin}
               categoryEmptyState={hasEmbeddedMarketplace ? fixedCategory : undefined}
-              categoryMarketplace={categoryMarketplace}
               showCategoryEmptyState={
                 hasEmbeddedMarketplace &&
                 !isFilteringCategory &&
@@ -297,7 +282,6 @@ const PluginsPanel = ({
             <Empty
               canInstall={canInstall}
               contentInset={contentInset}
-              onSwitchToMarketplace={onSwitchToMarketplace}
               installContextCategory={fixedCategory}
             />
           )}

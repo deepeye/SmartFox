@@ -226,11 +226,6 @@ describe('Installed plugin card', () => {
           'href',
           'https://github.com/owner/repo',
         )
-      else if (source === PluginSource.marketplace)
-        expect(screen.getByRole('link', { name: /marketplace/ })).toHaveAttribute(
-          'href',
-          expect.stringContaining('/plugins/test-author/test-plugin'),
-        )
       else expect(screen.queryByRole('link')).not.toBeInTheDocument()
     },
   )
@@ -284,8 +279,6 @@ describe('Installed plugin card', () => {
         />,
       )
       expect(!!screen.queryByText('plugin.deprecated')).toBe(expected)
-      if (!enabled)
-        expect(screen.queryByRole('link', { name: /marketplace/ })).not.toBeInTheDocument()
     },
   )
 
@@ -322,7 +315,7 @@ describe('Installed plugin card', () => {
     const card = testPlugin.getByRole('button', { name: 'Test Plugin' })
     const action = testPlugin.getByRole('button', { name: 'plugin.action.delete' })
     expect(card).not.toContainElement(action)
-    expect(card).not.toContainElement(testPlugin.getByRole('link', { name: /marketplace/ }))
+    expect(card).not.toContainElement(testPlugin.getByText('marketplace'))
     await user.click(action)
     expect(screen.getByRole('alertdialog', { name: 'plugin.action.delete' })).toHaveTextContent(
       'test-plugin',

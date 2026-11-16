@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "Dodano",
   "nodes.humanInput.deliveryMethod.contactTip1": "Manjka vam način dostave, ki ga potrebujete?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "Povejte nam na <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "Vsi člani ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "Vsebina",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "Telo mora vsebovati {{field}}",

@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "спосіб",
   "overview.appInfo.customize.way1.name": "Склонуйте клієнтський код, відредагуйте його та розгорніть на Vercel (рекомендовано)",
   "overview.appInfo.customize.way1.step1": "Склонуйте клієнтський код та відредагуйте його",
-  "overview.appInfo.customize.way1.step1Operation": "Клієнт-Web-Dify",
   "overview.appInfo.customize.way1.step1Tip": "Натисніть тут, щоб склонувати вихідний код у ваш обліковий запис GitHub та відредагувати код",
   "overview.appInfo.customize.way1.step2": "Розгорніть на Vercel",
   "overview.appInfo.customize.way1.step2Operation": "Імпорт репозиторію",

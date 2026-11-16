@@ -20,17 +20,11 @@ import { useTranslation } from 'react-i18next'
 import InstallFromGitHub from '@/app/components/plugins/install-plugin/install-from-github'
 import InstallFromLocalPackage from '@/app/components/plugins/install-plugin/install-from-local-package'
 import { SUPPORT_INSTALL_LOCAL_FILE_EXTENSIONS } from '@/config'
-import { useMarketplace } from '@/features/marketplace/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
-import {
-  GithubInstallSourceIcon,
-  LocalPackageInstallSourceIcon,
-  MarketplaceInstallSourceIcon,
-} from './install-source-icons'
+import { GithubInstallSourceIcon, LocalPackageInstallSourceIcon } from './install-source-icons'
 
 type Props = Readonly<{
   disabled?: boolean
-  onSwitchToMarketplaceTab: () => void
   popupClassName?: string
   rootClassName?: string
   triggerClassName?: string
@@ -48,7 +42,6 @@ type InstallMethod = {
 
 const InstallPluginMenu = ({
   disabled = false,
-  onSwitchToMarketplaceTab,
   popupClassName,
   rootClassName,
   triggerClassName,
@@ -63,7 +56,6 @@ const InstallPluginMenu = ({
   const [selectedAction, setSelectedAction] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const buttonLabel = triggerLabel ?? t(($) => $.installPlugin, { ns: 'plugin' })
-  const enable_marketplace = useMarketplace() !== null
   const { data: plugin_installation_permission } = useSuspenseQuery({
     ...systemFeaturesQueryOptions(),
     select: (s) => s.plugin_installation_permission,
@@ -102,12 +94,6 @@ const InstallPluginMenu = ({
 
   const installMethods = useMemo<InstallMethod[]>(() => {
     const methods: InstallMethod[] = []
-    if (enable_marketplace)
-      methods.push({
-        icon: MarketplaceInstallSourceIcon,
-        text: t(($) => $['source.marketplace'], { ns: 'plugin' }),
-        action: 'marketplace',
-      })
 
     if (plugin_installation_permission.restrict_to_marketplace_only) return methods
 
@@ -122,7 +108,7 @@ const InstallPluginMenu = ({
       action: 'local',
     })
     return methods
-  }, [plugin_installation_permission, enable_marketplace, t])
+  }, [plugin_installation_permission, t])
 
   const handleInstallMethodSelect = (action: string) => {
     if (disabled) return
@@ -132,15 +118,12 @@ const InstallPluginMenu = ({
       return
     }
 
-    if (action === 'marketplace') {
-      onSwitchToMarketplaceTab()
-      return
-    }
-
     queueMicrotask(() => {
       setSelectedAction(action)
     })
   }
+
+  if (installMethods.length === 0) return null
 
   return (
     <Menu
@@ -166,7 +149,7 @@ const InstallPluginMenu = ({
               className={cn('size-full p-2 data-popup-open:bg-state-base-hover', triggerClassName)}
             >
               <RiAddCircleFill className="size-4 shrink-0" />
-              <span className={cn(!showTriggerArrow && 'min-w-0 flex-1 text-left')}>
+              <span className={cn(!showTriggerArrow && 'min-w-0 flex-1 text-start')}>
                 {buttonLabel}
               </span>
               {showTriggerArrow && <RiArrowDownSLine className="size-4" />}

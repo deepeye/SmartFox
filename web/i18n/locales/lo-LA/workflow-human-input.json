@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "ເພີ່ມແລ້ວ",
   "nodes.humanInput.deliveryMethod.contactTip1": "ຂາດວິທີການສົ່ງທີ່ທ່ານຕ້ອງການບໍ?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "ບອກພວກເຮົາໄດ້ທີ່ <email>support@dify.ai</email>.",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "ສະມາຊິກທັງໝົດ ({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "ເນື້ອໃນ",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "ເນື້ອໃນຕ້ອງມີ {{field}}",

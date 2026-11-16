@@ -1,11 +1,9 @@
-import type { MarketplacePlugin } from '@dify/contracts/marketplace'
 import type { consoleClient } from '@/service/console'
-import type { marketplaceClient } from '@/service/marketplace'
 import { zAgentAppPartial } from '@dify/contracts/api/console/agent/zod.gen'
 import { zAppPartial } from '@dify/contracts/api/console/apps/zod.gen'
 import { zSkillResponse } from '@dify/contracts/api/console/workspaces/zod.gen'
 import { detectPlatform, useHotkey } from '@tanstack/react-hotkeys'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useReactFlow } from 'reactflow'
 import { createNode } from '@/app/components/workflow/__tests__/fixtures'
@@ -20,7 +18,6 @@ import { createDeferred } from '@/test/deferred'
 import { createAgentFixture } from '@/test/fixtures/agent'
 import { createAppDetailFixture } from '@/test/fixtures/app'
 import { createDatasetFixture } from '@/test/fixtures/dataset'
-import { createPluginDeclarationFixture } from '@/test/fixtures/plugin'
 import { SYSTEM_MODELS_PATH } from '../actions/commands/models'
 import { GotoAnything } from '../index'
 
@@ -29,8 +26,6 @@ const api = vi.hoisted(() => ({
   datasets: vi.fn<typeof consoleClient.datasets.get>(),
   skills: vi.fn<typeof consoleClient.workspaces.current.skills.get>(),
   agents: vi.fn<typeof consoleClient.agent.get>(),
-  marketplace: vi.fn<typeof marketplaceClient.searchAdvanced>(),
-  install: vi.fn<typeof consoleClient.workspaces.current.plugin.install.marketplace.post>(),
   push: vi.fn(),
   refresh: vi.fn(),
   setLocale: vi.fn<(locale: string) => Promise<void>>(),
@@ -52,8 +47,7 @@ vi.mock('@/features/agent-v2/feature-flag', () => ({
 }))
 vi.mock('@/service/console', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/service/console')>()
-  const { withConsoleResponses, withConsoleClientResponses } =
-    await import('@/test/console/service-responses')
+  const { withConsoleResponses } = await import('@/test/console/service-responses')
   return {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
@@ -66,87 +60,27 @@ vi.mock('@/service/console', async (importOriginal) => {
       'datasets.get': api.datasets,
       'workspaces.current.skills.get': api.skills,
       'agent.get': api.agents,
-      'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
       'workspaces.current.models.modelTypes.byModelType.get': async () => ({ data: [] }),
     }),
-    consoleClient: withConsoleClientResponses(actual.consoleClient, {
-      'workspaces.current.plugin.permission.fetch.get': async () => ({
-        install_permission: 'everyone',
-        debug_permission: 'everyone',
-      }),
-      'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
-      'workspaces.current.plugin.marketplace.pkg.get': async () => ({
-        manifest: createPluginDeclarationFixture(),
-      }),
-      'workspaces.current.plugin.install.marketplace.post': api.install,
-    }),
-  }
-})
-vi.mock('@/service/marketplace', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/service/marketplace')>()
-  return {
-    ...actual,
-    marketplaceQuery: {
-      ...actual.marketplaceQuery,
-      searchAdvanced: {
-        ...actual.marketplaceQuery.searchAdvanced,
-        queryOptions: (
-          options: Parameters<typeof actual.marketplaceQuery.searchAdvanced.queryOptions>[0],
-        ) => {
-          const original = actual.marketplaceQuery.searchAdvanced.queryOptions(options)
-          const input = options.input
-          return typeof input === 'symbol'
-            ? original
-            : { ...original, queryFn: () => api.marketplace(input) }
-        },
-      },
-    },
   }
 })
 
 const page = <T,>(data: T[]) => ({ data, has_more: false, limit: 10, page: 1, total: data.length })
 const app = (name = 'Research app') =>
   zAppPartial.parse(createAppDetailFixture({ name, permission_keys: ['app.acl.view_layout'] }))
-const plugin: MarketplacePlugin = {
-  type: 'plugin',
-  org: 'dify',
-  name: 'research-tool',
-  plugin_id: 'dify/research-tool',
-  version: '1.0.0',
-  latest_version: '1.0.0',
-  latest_package_identifier: 'dify/research-tool:1.0.0@hash',
-  icon: '',
-  verified: true,
-  label: { en_US: 'Research plugin' },
-  brief: { en_US: 'Research tools' },
-  introduction: '',
-  repository: '',
-  category: 'tool',
-  install_count: 1,
-  endpoint: { settings: [] },
-  tags: [],
-  badges: [],
-  verification: { authorized_category: 'community' },
-  from: 'marketplace',
-}
 const darkTheme = /common.theme.dark/
 const isMac = detectPlatform() === 'mac'
 const triggerSearchShortcut = (target: HTMLElement = document.body) =>
   fireEvent.keyDown(target, { key: 'k', ctrlKey: !isMac, metaKey: isMac })
 
-function setup({ datasetOperator = false, enableSkill = true, canInstall = true } = {}) {
+function setup({ datasetOperator = false, enableSkill = true } = {}) {
   const { wrapper: ConsoleWrapper, queryClient } = createConsoleQueryWrapper({
     currentWorkspace: { role: datasetOperator ? 'dataset_operator' : 'owner' },
     features: { enable_skill: enableSkill },
     accountProfileMeta: { currentVersion: '1.0.0' },
-    workspacePermissionKeys: canInstall ? ['plugin.install'] : [],
     systemFeatures: {
-      enable_marketplace: true,
+      enable_marketplace: false,
       rbac_enabled: true,
-      plugin_installation_permission: {
-        plugin_installation_scope: 'all',
-        restrict_to_marketplace_only: false,
-      },
     },
   })
   render(
@@ -173,8 +107,6 @@ beforeEach(() => {
   api.agents
     .mockReset()
     .mockResolvedValue({ ...page([]), publication_counts: { drafts: 0, published: 0 } })
-  api.marketplace.mockReset().mockResolvedValue({ data: { plugins: [], total: 0 } })
-  api.install.mockReset().mockResolvedValue({ all_installed: true, task_id: '' })
   api.push.mockReset()
   api.refresh.mockReset()
   api.setLocale.mockReset().mockResolvedValue(undefined)
@@ -333,7 +265,7 @@ describe('real commands', () => {
     expect(api.apps).not.toHaveBeenCalled()
   })
   it('finds an action by name even when every remote provider fails', async () => {
-    for (const request of [api.apps, api.datasets, api.skills, api.agents, api.marketplace])
+    for (const request of [api.apps, api.datasets, api.skills, api.agents])
       request.mockRejectedValue(new Error('Unavailable'))
     const { user } = setup()
     await user.type(await openSearch(), 'models')
@@ -374,34 +306,6 @@ describe('real commands', () => {
     )
     await user.click(screen.getByRole('option', { name: /Knowledge/ }))
     expect(api.push).toHaveBeenCalledExactlyOnceWith('/datasets')
-  })
-
-  it('reports an external command failure and allows another attempt', async () => {
-    const external = vi
-      .spyOn(window, 'open')
-      .mockImplementationOnce(() => {
-        throw new Error('Window unavailable')
-      })
-      .mockReturnValue(null)
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { user } = setup()
-    await user.type(await openSearch(), '/docs')
-    await user.keyboard('{Enter}')
-    expect(await screen.findByText('common.api.actionFailed')).toBeInTheDocument()
-    expect(error).toHaveBeenCalledWith('Goto Anything command failed:', expect.any(Error))
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('dialog', { name: 'app.gotoAnything.searchTitle' }),
-      ).not.toBeInTheDocument(),
-    )
-    await user.type(await openSearch(), '/docs')
-    await user.keyboard('{Enter}')
-    expect(external).toHaveBeenCalledTimes(2)
-    expect(external).toHaveBeenLastCalledWith(
-      expect.stringMatching(/^https:/),
-      '_blank',
-      'noopener,noreferrer',
-    )
   })
 })
 
@@ -543,7 +447,7 @@ describe('resource search', () => {
       const { user } = setup()
       await user.type(await openSearch(), `${scope} research `)
       await waitFor(() => expect(api[provider]).toHaveBeenCalledWith({ query }))
-      for (const other of ['apps', 'datasets', 'skills', 'agents', 'marketplace'] as const)
+      for (const other of ['apps', 'datasets', 'skills', 'agents'] as const)
         if (other !== provider) expect(api[other]).not.toHaveBeenCalled()
     },
   )
@@ -657,7 +561,7 @@ describe('pending and failed searches', () => {
   })
 
   it('announces a complete provider failure', async () => {
-    for (const request of [api.apps, api.datasets, api.skills, api.agents, api.marketplace])
+    for (const request of [api.apps, api.datasets, api.skills, api.agents])
       request.mockRejectedValue(new Error('Unavailable'))
     const { user } = setup()
     await user.type(await openSearch(), 'zzzz')
@@ -669,7 +573,7 @@ describe('pending and failed searches', () => {
 
   it('keeps successful results available during a partial failure', async () => {
     api.apps.mockResolvedValue(page([app('Available result')]))
-    api.marketplace.mockRejectedValue(new Error('Marketplace unavailable'))
+    api.datasets.mockRejectedValue(new Error('Knowledge unavailable'))
     const { user } = setup()
     await user.type(await openSearch(), 'available')
     await screen.findByRole('option', { name: /Available result/ })
@@ -685,60 +589,5 @@ describe('pending and failed searches', () => {
     expect(notice?.compareDocumentPosition(result)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     await user.click(result)
     expect(api.push).toHaveBeenCalledExactlyOnceWith('/app/app-1/configuration')
-  })
-})
-
-describe('marketplace installation', () => {
-  it.each(['cancel', 'install'] as const)(
-    'opens the real installer and closes it after %s',
-    async (action) => {
-      api.marketplace.mockResolvedValue({ data: { plugins: [plugin], total: 1 } })
-      const { user } = setup()
-      await user.type(await openSearch(), '@plugin research')
-      await user.click(await screen.findByRole('option', { name: /Research plugin/ }))
-      const installer = await screen.findByRole('dialog', {
-        name: 'plugin.installModal.installPlugin',
-      })
-      expect(within(installer).getByText('Research plugin')).toBeInTheDocument()
-      expect(api.marketplace).toHaveBeenCalledWith({
-        params: { kind: 'plugins' },
-        body: { page: 1, page_size: 10, query: 'research' },
-      })
-      if (action === 'cancel') {
-        await user.click(within(installer).getByRole('button', { name: 'common.operation.cancel' }))
-        expect(api.install).not.toHaveBeenCalled()
-      } else {
-        const install = within(installer).getByRole('button', {
-          name: 'plugin.installModal.install',
-        })
-        await waitFor(() => expect(install).toBeEnabled())
-        await user.click(install)
-        await screen.findByRole('dialog', { name: 'plugin.installModal.installedSuccessfully' })
-        expect(api.install).toHaveBeenCalledWith({
-          body: { plugin_unique_identifiers: [plugin.latest_package_identifier] },
-        })
-        await user.click(
-          within(
-            screen.getByRole('dialog', { name: 'plugin.installModal.installedSuccessfully' }),
-          ).getByText('common.operation.close'),
-        )
-      }
-      await waitFor(() =>
-        expect(
-          screen.queryByRole('dialog', { name: /plugin.installModal/ }),
-        ).not.toBeInTheDocument(),
-      )
-    },
-  )
-
-  it('does not open installation without workspace permission', async () => {
-    api.marketplace.mockResolvedValue({ data: { plugins: [plugin], total: 1 } })
-    const { user } = setup({ canInstall: false })
-    await user.type(await openSearch(), '@plugin research')
-    await user.click(await screen.findByRole('option', { name: /Research plugin/ }))
-    expect(
-      screen.queryByRole('dialog', { name: 'plugin.installModal.installPlugin' }),
-    ).not.toBeInTheDocument()
-    expect(api.install).not.toHaveBeenCalled()
   })
 })

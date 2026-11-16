@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "도구로서의 워크플로우",
-  "mainNav.help.creatorCenter": "크리에이터 센터",
-  "mainNav.help.docs": "문서",
   "mainNav.help.learnDify": "Dify 배우기",
   "mainNav.help.openMenu": "도움말 메뉴 열기",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "앱 세부정보",
   "menus.apps": "스튜디오",
   "menus.datasets": "지식",
-  "menus.exploreMarketplace": "Marketplace 둘러보기",
   "menus.plugins": "통합",
   "menus.status": "베타 버전",
   "menus.tools": "도구",

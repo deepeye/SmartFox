@@ -26,7 +26,6 @@ import {
 import { getDisabledFunctionTooltip, getPublisherAppUrl } from '../utils'
 import VersionInfoModal from '../version-info-modal'
 import { PublisherPanel } from './publisher-panel'
-import { useMarketplacePublish } from './use-marketplace-publish'
 import { usePublishController } from './use-publish-controller'
 import { useVersionInfo } from './use-version-info'
 import { useWorkflowLaunch } from './use-workflow-launch'
@@ -111,7 +110,6 @@ export function PublisherContent({
   }
 
   const workflowLaunch = useWorkflowLaunch(inputs)
-  const marketplace = useMarketplacePublish(appDetail.id)
   const versionInfo = useVersionInfo({
     appId: appDetail.id,
     publishedWorkflow: publish.publishedWorkflow,
@@ -217,11 +215,8 @@ export function PublisherContent({
             disabledFunctionTooltip,
             handleOpenRunConfig: workflowLaunch.openDialog,
             hasTriggerNode,
-            marketplaceActionDisabled: !publish.currentPublishedAt,
             publishedAt: publish.currentPublishedAt,
-            publishingToMarketplace: marketplace.isPublishing,
             showDeployAction: supportsMultiEnvironment,
-            showMarketplaceAction: systemFeatures.enable_creators_platform,
             showRunConfig: workflowLaunch.hasHiddenVariables,
             showWorkflowTool: workflowTool.visible,
             toolPublished: workflowTool.published,
@@ -230,7 +225,6 @@ export function PublisherContent({
             workflowToolMessage: workflowTool.message,
             workflowToolOutdated: workflowTool.configuration.outdated,
             onConfigureWorkflowTool: workflowTool.openDrawer,
-            onPublishToMarketplace: marketplace.publish,
           },
         }}
         alignOffset={alignOffset}

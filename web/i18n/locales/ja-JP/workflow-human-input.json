@@ -1,7 +1,6 @@
 {
   "nodes.humanInput.deliveryMethod.added": "追加済み",
   "nodes.humanInput.deliveryMethod.contactTip1": "必要な配信方法が見つかりませんか?",
-  "nodes.humanInput.deliveryMethod.contactTip2": "<email>support@dify.ai</email>までお知らせください。",
   "nodes.humanInput.deliveryMethod.emailConfigure.allMembers": "全メンバー({{workspaceName}})",
   "nodes.humanInput.deliveryMethod.emailConfigure.body": "本文",
   "nodes.humanInput.deliveryMethod.emailConfigure.bodyMustContainRequestURL": "本文には{{field}}が必要です",

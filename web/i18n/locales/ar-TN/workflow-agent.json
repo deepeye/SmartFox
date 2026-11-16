@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "انقر لعرض مخطط المعلمة",
   "nodes.agent.installPlugin.cancel": "إلغاء",
-  "nodes.agent.installPlugin.changelog": "سجل التغييرات",
   "nodes.agent.installPlugin.desc": "على وشك تثبيت التكامل التالي",
   "nodes.agent.installPlugin.install": "تثبيت",
   "nodes.agent.installPlugin.title": "تثبيت التكامل",

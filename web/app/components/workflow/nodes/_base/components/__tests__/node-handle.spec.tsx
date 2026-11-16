@@ -41,10 +41,6 @@ vi.mock('@/service/console', async (importOriginal) => {
   }
 })
 
-vi.mock('@/app/components/plugins/marketplace/query', () => ({
-  useMarketplacePlugins: () => ({ data: undefined }),
-}))
-
 function SourceHandleNode({ id, data }: NodeProps<CommonNodeType>) {
   return (
     <div role="group" aria-label={data.title}>

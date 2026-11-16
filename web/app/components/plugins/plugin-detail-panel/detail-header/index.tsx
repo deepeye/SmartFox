@@ -1,23 +1,13 @@
 'use client'
 
-import type { PluginVersionsResponse } from '@dify/contracts/marketplace'
 import type { PluginDetail } from '../../types'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
 import { IconButton } from '@langgenius/dify-ui/icon-button'
-import {
-  Menu,
-  MenuContent,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuTrigger,
-} from '@langgenius/dify-ui/menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useId, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '#i18n'
 import Badge from '@/app/components/base/badge'
 import { AuthCategory, PluginAuth } from '@/app/components/plugins/plugin-auth'
 import { OperationMenu } from '@/app/components/plugins/plugin-detail-panel/operation-menu'
@@ -26,25 +16,18 @@ import { useReadmePanelStore } from '@/app/components/plugins/readme-panel/store
 import { selectToolCollections } from '@/app/components/tools/utils/query-select'
 import { API_PREFIX } from '@/config'
 import { useGetLanguage } from '@/context/i18n'
-import { userProfileQueryOptions } from '@/features/account-profile/client'
-import { useMarketplace, useMarketplacePluginVersions } from '@/features/marketplace/client'
 import { useResolvedTheme } from '@/features/theme/hooks'
-import useTimestamp from '@/hooks/use-timestamp'
 import { consoleQuery } from '@/service/console'
-import { isEarlierThanVersion } from '@/utils/semver'
 import DeprecationNotice from '../../base/deprecation-notice'
 import Icon from '../../card/base/card-icon'
 import Description from '../../card/base/description'
 import OrgInfo from '../../card/base/org-info'
 import Title from '../../card/base/title'
 import useReferenceSetting from '../../plugin-page/use-reference-setting'
-import {
-  convertUTCDaySecondsToLocalSeconds,
-  timeOfDayToDayjs,
-} from '../../reference-setting-modal/auto-update-setting/utils'
 import { PluginCategoryEnum } from '../../types'
 import { HeaderModals, PluginSourceBadge } from './components'
-import { useDetailHeaderState, usePluginOperations } from './hooks'
+import { useDetailHeaderState } from './hooks/use-detail-header-state'
+import { usePluginOperations } from './hooks/use-plugin-operations'
 
 type Props = Readonly<{
   canDeletePlugin?: boolean
@@ -77,61 +60,26 @@ const DetailHeader = ({
   onUpdate,
 }: Props) => {
   const { t } = useTranslation(['common', 'plugin', 'appLog'])
-  const versionMenuLabelId = useId()
-  const { formatDate } = useTimestamp()
-  const dateFormat = t(($) => $.dateTimeFormat, { ns: 'appLog' }).split(' ')[0]!
   const openReadmePanel = useReadmePanelStore((s) => s.openReadmePanel)
-  const { data: timezone } = useQuery({
-    ...userProfileQueryOptions(),
-    select: (data) => data.profile.timezone ?? undefined,
-  })
   const theme = useResolvedTheme()
   const locale = useGetLanguage()
-  const currentLocale = useLocale()
-  const marketplace = useMarketplace()
   const detailCategory = detail.declaration?.category ?? PluginCategoryEnum.tool
-  const { referenceSetting } = useReferenceSetting(detailCategory)
+  useReferenceSetting(detailCategory)
 
-  const {
-    source,
-    tenant_id,
-    version,
-    meta,
-    plugin_id,
-    status,
-    deprecated_reason,
-    alternative_plugin_id,
-  } = detail
+  const { source, tenant_id, version, meta, plugin_id, status, deprecated_reason } = detail
 
   const { author, category, name, label, description, icon, icon_dark, tool } =
     detail.declaration || detail
 
-  const {
+  const { modalStates, isFromGitHub } = useDetailHeaderState(detail)
+
+  const { handleUpdate, handleDelete, deleting } = usePluginOperations({
+    detail,
     modalStates,
-    versionPicker,
-    hasNewVersion,
-    isAutoUpgradeEnabled,
-    autoUpgradeSettings,
-    isFromGitHub,
-    isFromMarketplace,
-  } = useDetailHeaderState(detail)
-
-  const { handleUpdate, handleUpdatedFromMarketplace, handleDelete, deleting } =
-    usePluginOperations({
-      detail,
-      modalStates,
-      canDeletePlugin,
-      canUpdatePlugin,
-      onUpdate,
-    })
-
-  const canChangeVersion = canUpdatePlugin && isFromMarketplace && !!marketplace && !isReadmeView
-  const versionsQuery = useMarketplacePluginVersions(
-    plugin_id,
-    versionPicker.isShow && canChangeVersion,
-  )
-  const loadingVersions =
-    versionPicker.isShow && (versionsQuery.isPending || autoUpgradeSettings.isPending)
+    canDeletePlugin,
+    canUpdatePlugin,
+    onUpdate,
+  })
 
   const isTool = category === PluginCategoryEnum.tool
   const providerBriefInfo = tool?.identity
@@ -150,35 +98,12 @@ const DetailHeader = ({
   const iconSrc = getIconSrc(icon, icon_dark, theme, tenant_id)
   const canViewReadme =
     !!detail.plugin_unique_identifier && !BUILTIN_TOOLS_ARRAY.includes(detail.id)
-  const { auto_upgrade: autoUpgradeInfo } = referenceSetting || {}
   const handleViewReadme = useCallback(() => {
     openReadmePanel({
       detail,
       presentation: 'drawer',
     })
   }, [detail, openReadmePanel])
-
-  const handleVersionSelect = (item: PluginVersionsResponse['data']['versions'][number]) => {
-    const isDowngrade = isEarlierThanVersion(item.version, detail.version)
-    versionPicker.setTargetVersion({
-      ...item,
-      plugin: detail,
-      warnAboutAutoUpdate: isDowngrade && isAutoUpgradeEnabled,
-    })
-    handleUpdate()
-  }
-
-  const handleTriggerLatestUpdate = () => {
-    if (isFromMarketplace) {
-      if (!detail.latest_version || !detail.latest_unique_identifier) return
-      versionPicker.setTargetVersion({
-        plugin: detail,
-        version: detail.latest_version,
-        unique_identifier: detail.latest_unique_identifier,
-      })
-    }
-    handleUpdate()
-  }
 
   return (
     <div
@@ -204,103 +129,17 @@ const DetailHeader = ({
           <div className="flex h-5 items-center">
             <Title title={label[locale]} />
 
-            {/* Version Picker */}
-            <Menu
-              open={!!version && versionPicker.isShow && canChangeVersion && !loadingVersions}
-              onOpenChange={versionPicker.setIsShow}
-            >
-              {!!version && (
-                <MenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="small"
-                      disabled={!canChangeVersion}
-                      loading={loadingVersions}
-                      className="relative mx-1 h-5 overflow-visible rounded-[5px] border border-divider-deep px-1.25 system-xs-medium text-text-tertiary"
-                    >
-                      {hasNewVersion && (
-                        <span className="absolute -inset-e-0.5 -top-0.5 size-1.5 rounded-xs border border-components-badge-status-light-error-border-inner bg-components-badge-status-light-error-bg shadow-sm" />
-                      )}
-                      <span>{isFromGitHub ? (meta?.version ?? version) : version}</span>
-                      {canChangeVersion && !loadingVersions && (
-                        <span aria-hidden className="i-ri-arrow-left-right-line size-3" />
-                      )}
-                    </Button>
-                  }
-                />
-              )}
-              <MenuContent
-                className="max-h-[min(16rem,var(--available-height))]"
-                align="start"
-                aria-labelledby={versionMenuLabelId}
-              >
-                <MenuGroup>
-                  <MenuGroupLabel id={versionMenuLabelId}>
-                    {t(($) => $['detailPanel.switchVersion'], { ns: 'plugin' })}
-                  </MenuGroupLabel>
-                  {versionsQuery.data && autoUpgradeSettings.data ? (
-                    versionsQuery.data.data.versions.map((item) => (
-                      <MenuItem
-                        key={item.unique_identifier}
-                        disabled={version === item.version}
-                        onClick={() => handleVersionSelect(item)}
-                      >
-                        <span>{item.version}</span>
-                        {version === item.version && (
-                          <Badge className="shrink-0" variant="dimm" text="CURRENT" />
-                        )}
-                        <span className="ms-auto text-text-tertiary">
-                          {formatDate(item.created_at, dateFormat)}
-                        </span>
-                      </MenuItem>
-                    ))
-                  ) : (
-                    <MenuItem
-                      closeOnClick={false}
-                      onClick={() => {
-                        if (versionsQuery.isError) void versionsQuery.refetch()
-                        if (autoUpgradeSettings.isError) void autoUpgradeSettings.refetch()
-                      }}
-                    >
-                      {t(($) => $['operation.retry'], { ns: 'common' })}
-                    </MenuItem>
-                  )}
-                </MenuGroup>
-              </MenuContent>
-            </Menu>
-
-            {/* Auto Update Badge */}
-            {isAutoUpgradeEnabled && !isReadmeView && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <div>
-                      <Badge className="me-1 cursor-pointer px-1">
-                        <span
-                          aria-hidden
-                          className="i-custom-vender-system-auto-update-line size-3"
-                        />
-                      </Badge>
-                    </div>
-                  }
-                />
-                <TooltipContent>
-                  {t(($) => $['autoUpdate.nextUpdateTime'], {
-                    ns: 'plugin',
-                    time: timeOfDayToDayjs(
-                      convertUTCDaySecondsToLocalSeconds(
-                        autoUpgradeInfo?.upgrade_time_of_day || 0,
-                        timezone!,
-                      ),
-                    ).format('hh:mm A'),
-                  })}
-                </TooltipContent>
-              </Tooltip>
+            {/* Version */}
+            {!!version && (
+              <Badge
+                className="mx-1"
+                uppercase={false}
+                text={isFromGitHub ? (meta?.version ?? version) : version}
+              />
             )}
 
             {/* Update Button */}
-            {canUpdatePlugin && (hasNewVersion || isFromGitHub) && (
+            {canUpdatePlugin && isFromGitHub && (
               <Tooltip>
                 <TooltipTrigger
                   delay={300}
@@ -309,7 +148,7 @@ const DetailHeader = ({
                       variant="secondary-accent"
                       size="small"
                       className="h-5!"
-                      onClick={handleTriggerLatestUpdate}
+                      onClick={handleUpdate}
                     >
                       {t(($) => $['detailPanel.operation.update'], { ns: 'plugin' })}
                     </Button>
@@ -344,7 +183,6 @@ const DetailHeader = ({
               onCheckVersion={handleUpdate}
               onRemove={modalStates.showDeleteConfirm}
               onViewReadme={canViewReadme ? handleViewReadme : undefined}
-              marketplacePlugin={{ org: author, name }}
               repo={meta?.repo}
               showCheckVersion={canUpdatePlugin}
               showRemove={canDeletePlugin}
@@ -360,17 +198,12 @@ const DetailHeader = ({
       </div>
 
       {/* Deprecation Notice */}
-      {isFromMarketplace && (
+      {status === 'deleted' && (
         <DeprecationNotice
           status={status}
           deprecatedReason={deprecated_reason}
-          alternativePluginId={marketplace ? alternative_plugin_id : ''}
-          alternativePluginURL={
-            marketplace?.page(`/plugins/${alternative_plugin_id}`, {
-              language: currentLocale,
-              theme,
-            }) ?? ''
-          }
+          alternativePluginId=""
+          alternativePluginURL=""
           className="mt-3"
         />
       )}
@@ -400,8 +233,6 @@ const DetailHeader = ({
       <HeaderModals
         detail={detail}
         modalStates={modalStates}
-        targetVersion={versionPicker.targetVersion}
-        onUpdatedFromMarketplace={handleUpdatedFromMarketplace}
         onDelete={handleDelete}
         deleting={deleting}
       />

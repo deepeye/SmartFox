@@ -1,7 +1,6 @@
 {
   "upgrade.completeDescription": "“{{name}}” ora è una base di conoscenza Agent",
   "upgrade.completeTitle": "Aggiornamento completato",
-  "upgrade.contactSupport": "Contatta il supporto",
   "upgrade.dialogAvailability": "Dopo l’aggiornamento, <strong>sia la base di conoscenza classica sia quella Agent rimangono disponibili</strong>",
   "upgrade.dialogDescription": "Aggiorna questa <legacy>base di conoscenza classica</legacy> a una <new>base di conoscenza Agent</new>, mantenendo i documenti e le impostazioni pertinenti. Verrai reindirizzato automaticamente alla base di conoscenza Agent.",
   "upgrade.dialogDuration": "Richiede da alcuni minuti ad alcune ore, in base alle dimensioni. L’avanzamento è mostrato sulla scheda della base di conoscenza",

@@ -26,8 +26,6 @@
   "account.delete": "Hapus Akun",
   "account.deleteLabel": "Untuk mengonfirmasi, silakan ketik email Anda di bawah ini",
   "account.deletePlaceholder": "Silakan masukkan email Anda",
-  "account.deletePrivacyLink": "Kebijakan Privasi.",
-  "account.deletePrivacyLinkTip": "Untuk informasi lebih lanjut tentang bagaimana kami menangani data Anda, silakan lihat",
   "account.deleteSuccessTip": "Akun Anda membutuhkan waktu untuk menyelesaikan penghapusan. Kami akan mengirimkan email kepada Anda setelah semuanya selesai.",
   "account.deleteTip": "Harap dicatat, setelah dikonfirmasi, sebagai Pemilik Ruang Kerja apa pun, ruang kerja Anda akan dijadwalkan dalam antrean untuk penghapusan permanen, dan semua data pengguna Anda akan diantri untuk penghapusan permanen.",
   "account.editName": "Edit Nama",

@@ -3,7 +3,6 @@ import type {
   ToolProviderApiEntityResponse,
 } from '@dify/contracts/api/console/workspaces/types.gen'
 import type { ToolValue } from '../types'
-import type { Plugin } from '@/app/components/plugins/types'
 import { zToolProviderApiEntityResponse } from '@dify/contracts/api/console/workspaces/zod.gen'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -11,16 +10,14 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { useState } from 'react'
 import { OperationButton } from '@/app/components/app/configuration/base/operation-button'
 import { ToolTrigger } from '@/app/components/plugins/plugin-detail-panel/tool-selector/components/tool-trigger'
-import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { CollectionType } from '@/app/components/tools/types'
-import { consoleQuery } from '@/service/console'
 import { seedModelProviderQueries } from '@/test/console/model-provider'
 import {
   createConsoleQueryClient,
   renderWithConsoleQuery as renderWithQuery,
 } from '@/test/console/query-data'
 import { seedToolProviders } from '@/test/console/tool-providers'
-import ToolPicker, { ToolPickerContent } from '../tool-picker'
+import ToolPicker from '../tool-picker'
 
 let mockWorkspacePermissionKeys: string[] = ['tool.manage', 'plugin.install']
 let queryClient = createConsoleQueryClient()
@@ -30,7 +27,6 @@ const renderWithConsoleQuery: typeof renderWithQuery = (ui, options) =>
     queryClient,
     workspacePermissionKeys: mockWorkspacePermissionKeys,
   })
-const toolListKeys = { builtin: consoleQuery.workspaces.current.tools.builtin.get.queryKey() }
 const { getBuiltInTools, getCustomTools, getWorkflowTools, getMCPTools, api } = vi.hoisted(() => ({
   getBuiltInTools:
     vi.fn<typeof import('@/service/console').consoleClient.workspaces.current.tools.builtin.get>(),
@@ -41,14 +37,6 @@ const { getBuiltInTools, getCustomTools, getWorkflowTools, getMCPTools, api } = 
   getMCPTools:
     vi.fn<typeof import('@/service/console').consoleClient.workspaces.current.tools.mcp.get>(),
   api: {
-    search: vi.fn<typeof import('@/service/marketplace').marketplaceClient.searchAdvanced>(),
-    recommend:
-      vi.fn<
-        (
-          url: string,
-          options: { body: { limit: number } },
-        ) => Promise<{ data: { plugins: import('@/app/components/plugins/types').Plugin[] } }>
-      >(),
     createCustom:
       vi.fn<
         typeof import('@/service/console').consoleClient.workspaces.current.toolProvider.api.add.post
@@ -57,17 +45,12 @@ const { getBuiltInTools, getCustomTools, getWorkflowTools, getMCPTools, api } = 
       vi.fn<
         typeof import('@/service/console').consoleClient.workspaces.current.toolProvider.api.schema.post
       >(),
-    install:
-      vi.fn<
-        typeof import('@/service/console').consoleClient.workspaces.current.plugin.install.marketplace.post
-      >(),
   },
 }))
 vi.mock('@/service/console', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/service/console')>()
   const { withConsoleResponses, withConsoleClientResponses } =
     await import('@/test/console/service-responses')
-  const { createPluginEntity } = await import('@/test/fixtures/plugin')
   return {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
@@ -80,37 +63,12 @@ vi.mock('@/service/console', async (importOriginal) => {
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
       'workspaces.current.toolProvider.api.add.post': api.createCustom,
       'workspaces.current.toolProvider.api.schema.post': api.parseSchema,
-      'workspaces.current.plugin.marketplace.pkg.get': async () => ({
-        manifest: createPluginEntity().declaration,
-      }),
-      'workspaces.current.plugin.install.marketplace.post': api.install,
       'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
       'workspaces.current.plugin.permission.fetch.get': async () => ({
         install_permission: 'everyone',
         debug_permission: 'everyone',
       }),
     }),
-  }
-})
-vi.mock('@/service/marketplace', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/service/marketplace')>()
-  return {
-    ...actual,
-    marketplaceClient: { ...actual.marketplaceClient, searchAdvanced: api.search },
-  }
-})
-vi.mock('@/service/base', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/service/base')>()),
-  postMarketplace: api.recommend,
-}))
-vi.mock('@/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/env')>()
-  return {
-    ...actual,
-    env: {
-      ...actual.env,
-      NEXT_PUBLIC_MARKETPLACE_URL_PREFIX: 'https://marketplace.test',
-    },
   }
 })
 
@@ -167,32 +125,6 @@ const createToolValue = (overrides: Partial<ToolValue> = {}): ToolValue => ({
   ...overrides,
 })
 
-const createPlugin = (overrides: Partial<Plugin> = {}): Plugin => ({
-  type: 'plugin',
-  org: 'org',
-  author: 'author',
-  name: 'Plugin One',
-  plugin_id: 'plugin-1',
-  version: '1.0.0',
-  latest_version: '1.0.0',
-  latest_package_identifier: 'plugin-1@1.0.0',
-  icon: 'icon',
-  verified: true,
-  label: { en_US: 'Plugin One' },
-  brief: { en_US: 'Brief' },
-  description: { en_US: 'Plugin description' },
-  introduction: 'Intro',
-  repository: 'https://example.com',
-  category: PluginCategoryEnum.tool,
-  install_count: 0,
-  endpoint: { settings: [] },
-  tags: [{ name: 'tag-a' }],
-  badges: [],
-  verification: { authorized_category: 'community' },
-  from: 'marketplace',
-  ...overrides,
-})
-
 const builtInTools = [
   createToolProvider({
     id: 'built-in-1',
@@ -244,7 +176,6 @@ const renderToolPicker = (props: Partial<React.ComponentProps<typeof ToolPicker>
       selectedTools={[createToolValue()]}
       {...props}
     />,
-    { systemFeatures: { enable_marketplace: true } },
   )
 }
 
@@ -258,8 +189,6 @@ describe('ToolPicker', () => {
     getCustomTools.mockReset().mockResolvedValue(customTools)
     getWorkflowTools.mockReset().mockResolvedValue(workflowTools)
     getMCPTools.mockReset().mockResolvedValue(mcpTools)
-    api.search.mockReset().mockResolvedValue({ data: { plugins: [], total: 0 } })
-    api.recommend.mockReset().mockResolvedValue({ data: { plugins: [] } })
     api.createCustom.mockReset().mockResolvedValue({ result: 'success' })
     api.parseSchema.mockReset().mockResolvedValue({
       parameters_schema: [],
@@ -267,7 +196,6 @@ describe('ToolPicker', () => {
       warning: {},
       schema_type: 'openapi',
     })
-    api.install.mockReset().mockResolvedValue({ all_installed: true, task_id: '' })
   })
   afterEach(async () => {
     await act(async () => cleanup())
@@ -303,7 +231,7 @@ describe('ToolPicker', () => {
       )
     }
 
-    renderWithConsoleQuery(<Harness />, { systemFeatures: { enable_marketplace: true } })
+    renderWithConsoleQuery(<Harness />)
 
     const trigger = screen.getByRole('button', {
       name: 'plugin.detailPanel.toolSelector.placeholder',
@@ -336,7 +264,7 @@ describe('ToolPicker', () => {
       )
     }
 
-    renderWithConsoleQuery(<Harness />, { systemFeatures: { enable_marketplace: true } })
+    renderWithConsoleQuery(<Harness />)
 
     const trigger = screen.getByRole('button', { name: 'common.operation.add' })
     await user.click(trigger)
@@ -350,17 +278,7 @@ describe('ToolPicker', () => {
     expect(trigger).toHaveFocus()
   })
 
-  it('should link the find-more footer to the marketplace tool category', async () => {
-    renderToolPicker({
-      isShow: true,
-      selectedTools: [],
-    })
-
-    const footerLink = await screen.findByRole('link', { name: /plugin\.findMoreInMarketplace/i })
-    expect(footerLink).toHaveAttribute('href', 'https://marketplace.test/plugins/tool')
-  })
-
-  it('should render real search and tool lists, then forward tool selections', async () => {
+  it('should render searchable local tool lists, then forward tool selections', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     const onSelectMultiple = vi.fn()
@@ -377,15 +295,6 @@ describe('ToolPicker', () => {
     expect(screen.getByText('MCP Provider')).toBeInTheDocument()
 
     await user.type(screen.getByRole('searchbox', { name: 'plugin.searchTools' }), 'weather')
-
-    await waitFor(() =>
-      expect(api.search).toHaveBeenCalledWith(
-        expect.objectContaining({
-          body: expect.objectContaining({ query: 'weather', tags: [], category: 'tool' }),
-        }),
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      ),
-    )
 
     await waitFor(() => {
       expect(screen.getByText('Weather Tool')).toBeInTheDocument()
@@ -411,110 +320,6 @@ describe('ToolPicker', () => {
       }),
     ])
   })
-
-  it.each([
-    {
-      scope: 'custom',
-      filter: 'search',
-      visibleProvider: 'Custom Provider',
-      hiddenProvider: 'Workflow Tool',
-    },
-    {
-      scope: 'custom',
-      filter: 'tag',
-      visibleProvider: 'Custom Provider',
-      hiddenProvider: 'Workflow Tool',
-    },
-    {
-      scope: 'workflow',
-      filter: 'search',
-      visibleProvider: 'Workflow Tool',
-      hiddenProvider: 'Custom Provider',
-    },
-    {
-      scope: 'workflow',
-      filter: 'tag',
-      visibleProvider: 'Workflow Tool',
-      hiddenProvider: 'Custom Provider',
-    },
-  ] as const)(
-    'excludes installed marketplace plugins from $scope pickers filtered by $filter',
-    async ({ scope, filter, visibleProvider, hiddenProvider }) => {
-      const user = userEvent.setup()
-      const installedPlugin = createPlugin({
-        plugin_id: 'installed-plugin',
-        label: { en_US: 'Installed Plugin' },
-      })
-      const availablePlugin = createPlugin({
-        plugin_id: 'available-plugin',
-        label: { en_US: 'Available Plugin' },
-      })
-      seedToolProviders(queryClient, {
-        builtInTools: [
-          createToolProvider({ ...builtInTools[0], plugin_id: installedPlugin.plugin_id }),
-        ],
-      })
-      api.search.mockResolvedValue({
-        data: { plugins: [installedPlugin, availablePlugin], total: 2 },
-      })
-
-      renderToolPicker({ isShow: true, scope, selectedTools: [] })
-
-      expect(await screen.findByText(visibleProvider)).toBeInTheDocument()
-      expect(screen.queryByText(hiddenProvider)).not.toBeInTheDocument()
-      expect(screen.queryByText('Built-in Provider')).not.toBeInTheDocument()
-
-      if (filter === 'search') {
-        await user.type(screen.getByRole('searchbox', { name: 'plugin.searchTools' }), 'plugin')
-      } else {
-        await user.click(screen.getByRole('button', { name: 'pluginTags.allTags' }))
-        await user.click(screen.getByRole('checkbox', { name: 'pluginTags.tags.weather' }))
-        await user.keyboard('{Escape}')
-      }
-
-      expect(await screen.findByText('Available Plugin')).toBeInTheDocument()
-      expect(screen.queryByText('Installed Plugin')).not.toBeInTheDocument()
-      expect(screen.queryByText('Built-in Provider')).not.toBeInTheDocument()
-    },
-  )
-
-  it.each(['custom', 'workflow'] as const)(
-    'removes newly installed marketplace plugins when %s picker data refreshes',
-    async (scope) => {
-      const user = userEvent.setup()
-      const newlyInstalledPlugin = createPlugin({
-        plugin_id: 'new-plugin',
-        label: { en_US: 'New Plugin' },
-      })
-      const availablePlugin = createPlugin({
-        plugin_id: 'available-plugin',
-        label: { en_US: 'Available Plugin' },
-      })
-      api.search.mockResolvedValue({
-        data: { plugins: [newlyInstalledPlugin, availablePlugin], total: 2 },
-      })
-      const props = { scope, onSelect: vi.fn(), onSelectMultiple: vi.fn() }
-      renderWithConsoleQuery(<ToolPickerContent {...props} />, {
-        systemFeatures: { enable_marketplace: true },
-      })
-
-      await user.type(screen.getByRole('searchbox', { name: 'plugin.searchTools' }), 'plugin')
-      expect(await screen.findByText('New Plugin')).toBeInTheDocument()
-      expect(screen.getByText('Available Plugin')).toBeInTheDocument()
-
-      getBuiltInTools.mockResolvedValue([
-        ...builtInTools,
-        createToolProvider({ id: 'new-provider', plugin_id: newlyInstalledPlugin.plugin_id }),
-      ])
-      await act(async () => {
-        await queryClient.invalidateQueries({ queryKey: toolListKeys.builtin })
-      })
-
-      await waitFor(() => expect(screen.queryByText('New Plugin')).not.toBeInTheDocument())
-      expect(screen.getByText('Available Plugin')).toBeInTheDocument()
-      expect(screen.queryByText('Built-in Provider')).not.toBeInTheDocument()
-    },
-  )
 
   it('should create a custom collection from the add button and refresh custom tools', async () => {
     const user = userEvent.setup()
@@ -579,52 +384,6 @@ describe('ToolPicker', () => {
     )
     expect(
       screen.queryByRole('button', { name: 'tools.addToolModal.custom.tip' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('refreshes available tools after completing a featured plugin installation', async () => {
-    const user = userEvent.setup()
-
-    api.recommend.mockResolvedValue({
-      data: {
-        plugins: [
-          createPlugin({
-            plugin_id: 'org/featured',
-            latest_package_identifier: 'org/featured:1.0.0@checksum',
-          }),
-        ],
-      },
-    })
-
-    renderToolPicker({
-      isShow: true,
-      selectedTools: [],
-    })
-
-    const featuredPluginItem = await screen.findByText('Plugin One')
-    await user.hover(featuredPluginItem)
-    await user.click(screen.getByRole('button', { name: 'plugin.installAction' }))
-    const installer = await screen.findByRole('dialog', {
-      name: 'plugin.installModal.installPlugin',
-    })
-    const installButton = within(installer).getByRole('button', {
-      name: 'plugin.installModal.install',
-    })
-    await waitFor(() => expect(installButton).toBeEnabled())
-    await user.click(installButton)
-    const installed = await screen.findByRole('dialog', {
-      name: 'plugin.installModal.installedSuccessfully',
-    })
-    expect(api.install).toHaveBeenCalledExactlyOnceWith({
-      body: { plugin_unique_identifiers: ['org/featured:1.0.0@checksum'] },
-    })
-    await user.click(within(installed).getByText('common.operation.close'))
-    await waitFor(() => {
-      for (const request of [getBuiltInTools, getCustomTools, getWorkflowTools, getMCPTools])
-        expect(request).toHaveBeenCalled()
-    })
-    expect(
-      screen.queryByRole('dialog', { name: 'plugin.installModal.installedSuccessfully' }),
     ).not.toBeInTheDocument()
   })
 })

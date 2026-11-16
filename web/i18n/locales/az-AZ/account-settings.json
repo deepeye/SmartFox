@@ -26,8 +26,6 @@
   "account.delete": "Hesabı sil",
   "account.deleteLabel": "Təsdiqləmək üçün aşağıda e-poçt ünvanınızı yazın",
   "account.deletePlaceholder": "E-poçt ünvanını daxil et",
-  "account.deletePrivacyLink": "Məxfilik siyasəti.",
-  "account.deletePrivacyLinkTip": "Məlumatlarınızı necə emal etdiyimiz barədə ətraflı məlumat üçün bu sənədə baxın: ",
   "account.deleteSuccessTip": "Hesabınızın silinməsinin tamamlanması vaxt tələb edir. Proses tamamlandıqda sizə e-poçt göndərəcəyik.",
   "account.deleteTip": "Nəzərə alın ki, təsdiqlədikdən sonra sahibi olduğunuz bütün iş sahələri və bütün istifadəçi məlumatlarınız həmişəlik silinmə növbəsinə əlavə ediləcək.",
   "account.editName": "Adın redaktəsi",

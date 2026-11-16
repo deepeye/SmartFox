@@ -16,10 +16,8 @@ import { PluginSearchInput } from '@/app/components/plugins/plugin-search-input'
 import EditCustomToolModal from '@/app/components/tools/edit-custom-collection-modal'
 import { useCanManageTools } from '@/app/components/tools/hooks/use-tool-permissions'
 import { selectToolsWithProvider } from '@/app/components/tools/utils/query-select'
-import { useMarketplace } from '@/features/marketplace/client'
 import { consoleQuery } from '@/service/console'
 import { createCustomCollection } from '@/service/tools'
-import { useFeaturedToolsRecommendations } from '@/service/use-plugins'
 
 const ToolBrowser = dynamic(() => import('./tool-browser'), {
   loading: () => <div className="h-24 animate-pulse rounded-lg bg-background-section" />,
@@ -61,15 +59,10 @@ export function ToolPickerContent({
   const [tags, setTags] = useState<string[]>([])
   const canManageTools = useCanManageTools()
 
-  const enable_marketplace = useMarketplace() !== null
   const { data: buildInTools } = useQuery(
     consoleQuery.workspaces.current.tools.builtin.get.queryOptions({
       select: selectToolsWithProvider,
     }),
-  )
-  const installedPluginIds = useMemo(
-    () => new Set(buildInTools?.map((provider) => provider.plugin_id || provider.id)),
-    [buildInTools],
   )
   const shouldFetchCustomTools = scope !== 'plugins' && scope !== 'workflow'
   const { data: customTools } = useQuery(
@@ -89,9 +82,6 @@ export function ToolPickerContent({
   const { data: mcpTools } = useQuery(
     consoleQuery.workspaces.current.tools.mcp.get.queryOptions({ select: selectToolsWithProvider }),
   )
-
-  const { plugins: featuredPlugins = [], isLoading: isFeaturedLoading } =
-    useFeaturedToolsRecommendations(enable_marketplace)
 
   const { builtinToolList, customToolList, workflowToolList } = useMemo(() => {
     if (scope === 'plugins') {
@@ -196,22 +186,11 @@ export function ToolPickerContent({
         onSelect={handleSelect as OnSelectBlock}
         onSelectMultiple={handleSelectMultiple}
         buildInTools={builtinToolList || []}
-        installedPluginIds={installedPluginIds}
         customTools={customToolList || []}
         workflowTools={workflowToolList || []}
         mcpTools={mcpTools || []}
         selectedTools={selectedTools}
         onTagsChange={setTags}
-        featuredPlugins={featuredPlugins}
-        featuredLoading={isFeaturedLoading}
-        showFeatured={scope === 'all' && enable_marketplace}
-        onFeaturedInstallSuccess={async () => {
-          const tools = consoleQuery.workspaces.current.tools
-          queryClient.invalidateQueries({ queryKey: tools.builtin.get.queryKey() })
-          queryClient.invalidateQueries({ queryKey: tools.api.get.queryKey() })
-          queryClient.invalidateQueries({ queryKey: tools.workflow.get.queryKey() })
-          queryClient.invalidateQueries({ queryKey: tools.mcp.get.queryKey() })
-        }}
       />
     </div>
   )

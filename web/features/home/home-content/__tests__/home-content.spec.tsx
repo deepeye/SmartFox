@@ -543,16 +543,8 @@ describe('HomeContent', () => {
       ).not.toBeInTheDocument()
     })
 
-    it('links more templates to Marketplace only when Marketplace is enabled', () => {
-      const { unmount } = renderHomeContent({ enableMarketplace: true })
-
-      expect(screen.getByRole('link', { name: 'explore.apps.viewMore' })).toHaveAttribute(
-        'href',
-        expect.stringContaining('/templates'),
-      )
-
-      unmount()
-      renderHomeContent({ enableMarketplace: false })
+    it('does not link to the Marketplace for more templates', () => {
+      renderHomeContent()
 
       expect(screen.queryByRole('link', { name: 'explore.apps.viewMore' })).not.toBeInTheDocument()
     })

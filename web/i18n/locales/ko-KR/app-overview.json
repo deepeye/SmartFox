@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "방법",
   "overview.appInfo.customize.way1.name": "클라이언트 코드를 포크하여 수정하고 Vercel 에 배포하기 (권장)",
   "overview.appInfo.customize.way1.step1": "클라이언트 코드를 포크하여 수정합니다",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "여기를 클릭하여 소스 코드를 GitHub 계정에 포크하고 코드를 수정하세요",
   "overview.appInfo.customize.way1.step2": "Vercel 에 배포합니다",
   "overview.appInfo.customize.way1.step2Operation": "리포지토리 임포트",

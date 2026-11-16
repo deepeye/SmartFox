@@ -1,7 +1,5 @@
 {
   "common.workflowAsTool": "เวิร์กโฟลว์เป็นเครื่องมือ",
-  "mainNav.help.creatorCenter": "ศูนย์ครีเอเตอร์",
-  "mainNav.help.docs": "เอกสาร",
   "mainNav.help.learnDify": "เรียนรู้ Dify",
   "mainNav.help.openMenu": "เปิดเมนูช่วยเหลือ",
   "mainNav.help.stepByStepTour": "Step-by-step Tour",
@@ -24,7 +22,6 @@
   "menus.appDetail": "รายละเอียดแอป",
   "menus.apps": "สตูดิโอ",
   "menus.datasets": "ความรู้",
-  "menus.exploreMarketplace": "สํารวจ Marketplace",
   "menus.plugins": "การผสานรวม",
   "menus.status": "Beta",
   "menus.tools": "เครื่อง มือ",

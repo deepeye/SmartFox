@@ -7,7 +7,6 @@
   "apps.description": "เทมเพลตพร้อมใช้งานจากชุมชนและทีม Dify",
   "apps.resultNum": "{{num}} ผลลัพธ์",
   "apps.title": "เทมเพลต",
-  "apps.viewMore": "ดูเพิ่มเติม",
   "banner.carouselLabel": "เนื้อหาแนะนำ",
   "banner.greeting": "ยินดีต้อนรับกลับมา {{name}} 👋",
   "banner.startRotation": "เริ่มการหมุนสไลด์",

@@ -2688,11 +2688,6 @@
       "count": 3
     }
   },
-  "web/app/components/header/account-setting/model-provider-page/provider-added-card/provider-card-actions.tsx": {
-    "@tanstack/query/prefer-query-options": {
-      "count": 2
-    }
-  },
   "web/app/components/header/account-setting/model-provider-page/utils.ts": {
     "no-barrel-files/no-barrel-files": {
       "count": 2
@@ -2779,21 +2774,6 @@
       "count": 2
     }
   },
-  "web/app/components/plugins/marketplace/creator-profile/creation-card.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 1
-    }
-  },
-  "web/app/components/plugins/marketplace/creator-profile/creator-content.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 4
-    }
-  },
-  "web/app/components/plugins/marketplace/creator-profile/view.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 2
-    }
-  },
   "web/app/components/plugins/marketplace/empty/index.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 4
@@ -2807,11 +2787,6 @@
   "web/app/components/plugins/marketplace/home/home-trending.tsx": {
     "jsx-a11y/no-static-element-interactions": {
       "count": 1
-    }
-  },
-  "web/app/components/plugins/marketplace/home/marketplace-live-search.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 3
     }
   },
   "web/app/components/plugins/marketplace/home/marketplace-search-autocomplete.tsx": {
@@ -2830,24 +2805,9 @@
       "count": 1
     }
   },
-  "web/app/components/plugins/marketplace/list/card-wrapper.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 2
-    }
-  },
   "web/app/components/plugins/marketplace/list/carousel.tsx": {
     "eslint-react/set-state-in-effect": {
       "count": 4
-    }
-  },
-  "web/app/components/plugins/marketplace/query.ts": {
-    "@tanstack/query/prefer-query-options": {
-      "count": 1
-    }
-  },
-  "web/app/components/plugins/marketplace/sort-menu/index.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 2
     }
   },
   "web/app/components/plugins/plugin-auth/authorize/add-oauth-button.tsx": {
@@ -2912,11 +2872,6 @@
   "web/app/components/plugins/plugin-detail-panel/detail-header/components/plugin-source-badge.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 2
-    }
-  },
-  "web/app/components/plugins/plugin-detail-panel/detail-header/hooks/index.ts": {
-    "no-barrel-files/no-barrel-files": {
-      "count": 3
     }
   },
   "web/app/components/plugins/plugin-detail-panel/endpoint-card.tsx": {
@@ -3021,16 +2976,6 @@
       "count": 1
     }
   },
-  "web/app/components/plugins/plugin-item/index.tsx": {
-    "typescript/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "web/app/components/plugins/plugin-page/empty/index.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 3
-    }
-  },
   "web/app/components/plugins/plugin-page/filter-management/category-filter.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 4
@@ -3044,11 +2989,6 @@
   "web/app/components/plugins/plugin-page/filter-management/tag-filter.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 4
-    }
-  },
-  "web/app/components/plugins/plugin-page/install-plugin-menu.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 1
     }
   },
   "web/app/components/plugins/plugin-page/plugin-list-skeleton.tsx": {
@@ -3437,11 +3377,6 @@
       "count": 1
     }
   },
-  "web/app/components/tools/marketplace/hooks.ts": {
-    "typescript/no-deprecated": {
-      "count": 2
-    }
-  },
   "web/app/components/tools/mcp/__tests__/modal.spec.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -3539,34 +3474,9 @@
       "count": 10
     }
   },
-  "web/app/components/workflow/block-selector/featured-tools.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 10
-    }
-  },
-  "web/app/components/workflow/block-selector/featured-triggers.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 10
-    }
-  },
   "web/app/components/workflow/block-selector/index-bar.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 1
-    }
-  },
-  "web/app/components/workflow/block-selector/marketplace-plugin/item.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 3
-    }
-  },
-  "web/app/components/workflow/block-selector/marketplace-plugin/list.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 4
-    }
-  },
-  "web/app/components/workflow/block-selector/rag-tool-recommendations/index.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 6
     }
   },
   "web/app/components/workflow/block-selector/rag-tool-recommendations/uninstalled-item.tsx": {
@@ -3790,14 +3700,6 @@
   "web/app/components/workflow/nodes/_base/components/agent-strategy-list.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 10
-    }
-  },
-  "web/app/components/workflow/nodes/_base/components/agent-strategy-selector.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 1
-    },
-    "typescript/no-deprecated": {
-      "count": 1
     }
   },
   "web/app/components/workflow/nodes/_base/components/before-run-form/form-item.tsx": {
@@ -4044,17 +3946,6 @@
   "web/app/components/workflow/nodes/_base/components/setting-item.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 2
-    }
-  },
-  "web/app/components/workflow/nodes/_base/components/switch-plugin-version.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 1
-    },
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
-      "count": 1
     }
   },
   "web/app/components/workflow/nodes/_base/components/variable/manage-input-field.tsx": {
@@ -5748,11 +5639,6 @@
   "web/features/agent-v2/agent-detail/configure/components/orchestrate/files/upload-dialog.tsx": {
     "better-tailwindcss/enforce-logical-properties": {
       "count": 5
-    }
-  },
-  "web/features/agent-v2/agent-detail/configure/components/orchestrate/prompt-editor/slash.tsx": {
-    "better-tailwindcss/enforce-logical-properties": {
-      "count": 30
     }
   },
   "web/features/agent-v2/agent-detail/configure/components/orchestrate/publish-bar/index.tsx": {

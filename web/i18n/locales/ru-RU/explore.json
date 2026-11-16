@@ -7,7 +7,6 @@
   "apps.description": "Готовые к использованию шаблоны от сообщества и команды Dify.",
   "apps.resultNum": "{{num}} результатов",
   "apps.title": "Шаблоны",
-  "apps.viewMore": "Подробнее",
   "banner.carouselLabel": "Рекомендуемые материалы",
   "banner.greeting": "С возвращением, {{name}} 👋",
   "banner.startRotation": "Запустить смену слайдов",

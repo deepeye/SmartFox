@@ -29,7 +29,6 @@
   "overview.appInfo.customize.way": "ວິທີ",
   "overview.appInfo.customize.way1.name": "Fork ໂຄ້ດຝັ່ງ Client, ແກ້ໄຂ ແລະ ຕິດຕັ້ງ (Deploy) ໄປທີ່ Vercel (ແນະນຳ)",
   "overview.appInfo.customize.way1.step1": "Fork ໂຄ້ດຝັ່ງ Client ແລະ ແກ້ໄຂ",
-  "overview.appInfo.customize.way1.step1Operation": "Dify-WebClient",
   "overview.appInfo.customize.way1.step1Tip": "ຄລິກທີ່ນີ້ເພື່ອ Fork ຊອດໂຄ້ດໄປຍັງບັນຊີ GitHub ຂອງທ່ານ ແລະ ແກ້ໄຂໂຄ້ດ",
   "overview.appInfo.customize.way1.step2": "ຕິດຕັ້ງ (Deploy) ໄປທີ່ Vercel",
   "overview.appInfo.customize.way1.step2Operation": "ນຳເຂົ້າ Repository",

@@ -1,7 +1,6 @@
 {
   "nodes.agent.clickToViewParameterSchema": "Click pentru a vizualiza schema parametrilor",
   "nodes.agent.installPlugin.cancel": "Anula",
-  "nodes.agent.installPlugin.changelog": "Jurnal de modificări",
   "nodes.agent.installPlugin.desc": "Urmează să instalați următoarea integrare",
   "nodes.agent.installPlugin.install": "Instala",
   "nodes.agent.installPlugin.title": "Instalează integrarea",

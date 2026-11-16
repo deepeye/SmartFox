@@ -1,18 +1,14 @@
 import type { RefObject } from 'react'
 import type { PluginDetail } from '../types'
 import type { EmbeddedMarketplaceCategory } from './category-marketplace'
-import type { PluginPageContentInset } from './content-inset'
 import type { Collection } from '@/app/components/tools/types'
-import type { MarketplaceLinks } from '@/features/marketplace/links'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadingPlaceholder } from '@/app/components/base/loading-placeholder'
 import IntegrationsToolProviderCard from '@/app/components/integrations/tool-provider-card'
-import { BuiltinMarketplacePanel } from '@/app/components/tools/marketplace/builtin-marketplace-panel'
 import CategoryEmptyState from './category-empty-state'
-import CategoryMarketplacePanel from './category-marketplace-panel'
 import List from './list'
 
 type PluginsPanelResultsProps = {
@@ -20,28 +16,22 @@ type PluginsPanelResultsProps = {
   canDeletePlugin: boolean
   canUpdatePlugin: boolean
   categoryEmptyState?: EmbeddedMarketplaceCategory
-  categoryMarketplace?: EmbeddedMarketplaceCategory
   containerRef: RefObject<HTMLDivElement | null>
   contentFrameClassName: string
-  contentInset: PluginPageContentInset
   currentBuiltinToolID?: string
   firstBuiltinToolTarget?: string
   firstPluginTarget?: string
   filteredBuiltinTools: Collection[]
   filteredList: Array<PluginDetail & { latest_version: string }>
-  hasToolMarketplacePanel: boolean
-  marketplace: MarketplaceLinks | null
   hasVisibleBuiltinTools: boolean
   hasVisiblePlugins: boolean
   hasEmbeddedMarketplace: boolean
   isFetching: boolean
   isLastPage: boolean
-  keywords: string
   loadNextPage: () => void
   onSelectBuiltinTool: (id: string) => void
   scrollAreaLabel?: string
   showCategoryEmptyState: boolean
-  tagFilterValue: string[]
 }
 
 const PluginsPanelResults = ({
@@ -49,28 +39,22 @@ const PluginsPanelResults = ({
   canDeletePlugin,
   canUpdatePlugin,
   categoryEmptyState,
-  categoryMarketplace,
   containerRef,
   contentFrameClassName,
-  contentInset,
   currentBuiltinToolID,
   firstBuiltinToolTarget,
   firstPluginTarget,
   filteredBuiltinTools,
   filteredList,
-  hasToolMarketplacePanel,
-  marketplace,
   hasVisibleBuiltinTools,
   hasVisiblePlugins,
   hasEmbeddedMarketplace,
   isFetching,
   isLastPage,
-  keywords,
   loadNextPage,
   onSelectBuiltinTool,
   scrollAreaLabel,
   showCategoryEmptyState,
-  tagFilterValue,
 }: PluginsPanelResultsProps) => {
   const { t } = useTranslation(['common', 'plugin', 'workflow'])
   const loadMoreAnchorRef = useRef<HTMLDivElement>(null)
@@ -133,10 +117,7 @@ const PluginsPanelResults = ({
         role={scrollAreaLabel ? 'region' : undefined}
       >
         {showCategoryEmptyState && categoryEmptyState && (
-          <CategoryEmptyState
-            category={categoryEmptyState}
-            showMarketplaceLink={!!categoryMarketplace}
-          />
+          <CategoryEmptyState category={categoryEmptyState} />
         )}
         {(hasVisiblePlugins || hasVisibleBuiltinTools) && (
           <List
@@ -178,23 +159,6 @@ const PluginsPanelResults = ({
               <div ref={loadMoreAnchorRef} className="h-px w-full" aria-hidden />
             )}
           </div>
-        )}
-        {marketplace && hasToolMarketplacePanel && (
-          <BuiltinMarketplacePanel
-            marketplace={marketplace}
-            containerRef={containerRef}
-            contentInset={contentInset}
-            keywords={keywords}
-            tagFilterValue={tagFilterValue}
-          />
-        )}
-        {marketplace && categoryMarketplace && (
-          <CategoryMarketplacePanel
-            marketplace={marketplace}
-            category={categoryMarketplace}
-            searchText={keywords}
-            tags={categoryMarketplace === 'trigger' ? tagFilterValue : []}
-          />
         )}
       </div>
     </>
