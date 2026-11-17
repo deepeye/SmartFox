@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import Badge from '@/app/components/base/badge'
+import { GitHubInstallDialog } from '@/app/components/plugins/install-plugin/install-from-github/dialog'
 import { AuthCategory, PluginAuth } from '@/app/components/plugins/plugin-auth'
 import { OperationMenu } from '@/app/components/plugins/plugin-detail-panel/operation-menu'
 import { BUILTIN_TOOLS_ARRAY } from '@/app/components/plugins/readme-panel/constants'
@@ -73,13 +74,14 @@ const DetailHeader = ({
 
   const { modalStates, isFromGitHub } = useDetailHeaderState(detail)
 
-  const { handleUpdate, handleDelete, deleting } = usePluginOperations({
-    detail,
-    modalStates,
-    canDeletePlugin,
-    canUpdatePlugin,
-    onUpdate,
-  })
+  const { handleUpdate, handleUpdatedFromMarketplace, handleDelete, deleting, githubDialog } =
+    usePluginOperations({
+      detail,
+      modalStates,
+      canDeletePlugin,
+      canUpdatePlugin,
+      onUpdate,
+    })
 
   const isTool = category === PluginCategoryEnum.tool
   const providerBriefInfo = tool?.identity
@@ -112,6 +114,7 @@ const DetailHeader = ({
         isReadmeView && 'border-b-0 bg-transparent p-0',
       )}
     >
+      <GitHubInstallDialog handle={githubDialog} onUpdated={handleUpdatedFromMarketplace} />
       <div className="flex">
         {/* Plugin Icon */}
         <div

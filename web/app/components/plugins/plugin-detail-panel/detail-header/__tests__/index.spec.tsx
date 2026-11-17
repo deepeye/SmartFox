@@ -9,7 +9,6 @@ import userEvent from '@testing-library/user-event'
 import { PluginSource } from '@/app/components/plugins/types'
 import { toast } from '@/app/notifications'
 import { AppToaster } from '@/app/notifications/app-toaster'
-import { ModalContextProvider } from '@/context/modal-context-provider'
 import { normalizeInstalledPluginDetail } from '@/service/use-plugins'
 import { seedModelProviderQueries } from '@/test/console/model-provider'
 import { createConsoleQueryClient, renderWithConsoleQuery } from '@/test/console/query-data'
@@ -93,10 +92,10 @@ const render = createNuqsTestRenderer((ui: ReactElement) => {
 function setup(props: Partial<ComponentProps<typeof DetailHeader>> = {}) {
   const onUpdate = vi.fn<() => void | Promise<void>>()
   render(
-    <ModalContextProvider>
+    <>
       <DetailHeader detail={detail} onUpdate={onUpdate} {...props} />
       <AppToaster timeout={0} />
-    </ModalContextProvider>,
+    </>,
   )
   return { user: userEvent.setup(), onUpdate }
 }

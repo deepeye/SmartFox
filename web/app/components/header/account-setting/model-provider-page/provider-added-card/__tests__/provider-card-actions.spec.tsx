@@ -7,7 +7,6 @@ import userEvent from '@testing-library/user-event'
 import { PluginCategoryEnum } from '@/app/components/plugins/types'
 import { toast } from '@/app/notifications'
 import { AppToaster } from '@/app/notifications/app-toaster'
-import { ModalContextProvider } from '@/context/modal-context-provider'
 import { consoleQuery } from '@/service/console'
 import { seedModelProviderQueries } from '@/test/console/model-provider'
 import { createConsoleQueryClient, renderWithConsoleQuery } from '@/test/console/query-data'
@@ -102,10 +101,10 @@ function setup(
   },
 ) {
   const result = render(
-    <ModalContextProvider>
+    <>
       <ProviderCardActions {...props} />
       <AppToaster timeout={0} />
-    </ModalContextProvider>,
+    </>,
   )
   return { ...result, user: userEvent.setup() }
 }

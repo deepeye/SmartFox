@@ -6,6 +6,7 @@ import type { PluginDetail } from '@/app/components/plugins/types'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
 import {
+  createDialogHandle,
   Dialog,
   DialogBody,
   DialogClose,
@@ -24,21 +25,25 @@ import {
   MenuTrigger,
 } from '@langgenius/dify-ui/menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
-import { skipToken, useQuery } from '@tanstack/react-query'
-import { useId, useRef, useState } from 'react'
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Badge from '@/app/components/base/badge'
-import { Badge as Badge2 } from '@/app/components/base/badge/index'
+import { Badge as VersionBadge } from '@/app/components/base/badge/index'
 import Card from '@/app/components/plugins/card'
+import checkTaskStatus from '@/app/components/plugins/install-plugin/base/check-task-status'
 import useGetIcon from '@/app/components/plugins/install-plugin/base/use-get-icon'
 import useWorkspacePluginInstallPermission from '@/app/components/plugins/install-plugin/hooks/use-workspace-plugin-install-permission'
 import { pluginManifestToCardPluginProps } from '@/app/components/plugins/install-plugin/utils'
+import { PluginCategoryEnum, TaskStatus } from '@/app/components/plugins/types'
 import { useMarketplace, useMarketplacePluginVersions } from '@/features/marketplace/client'
 import useTimestamp from '@/hooks/use-timestamp'
 import { consoleQuery } from '@/service/console'
 import {
   normalizeInstalledPluginDetail,
-  useUpdatePackageFromMarketPlace,
+  startMarketplacePluginUpgrade,
+  useInvalidateCheckInstalled,
+  useInvalidateInstalledPluginList,
 } from '@/service/use-plugins'
 
 type PluginVersionSelection = {
@@ -49,18 +54,20 @@ type PluginVersionSelection = {
 type SwitchPluginVersionProps = {
   uniqueIdentifier: string
   tooltip?: ReactNode
-  onChange?: (version: string) => void
   className?: string
 }
 
 export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
-  const { uniqueIdentifier, tooltip, onChange, className } = props
+  const { uniqueIdentifier, tooltip, className } = props
 
   const [pluginId] = uniqueIdentifier.split(':')
-  const triggerRef = useRef<HTMLButtonElement>(null)
   const [requestedOpen, setRequestedOpen] = useState(false)
-  const [installOpen, setInstallOpen] = useState(false)
-  const [selection, setSelection] = useState<PluginVersionSelection>()
+  const [acceptedTaskId, setAcceptedTaskId] = useState<string | null>(null)
+  const [installDialog] = useState(() => createDialogHandle<PluginVersionSelection>())
+  const { getIconUrl } = useGetIcon()
+  const queryClient = useQueryClient()
+  const invalidatePluginList = useInvalidateInstalledPluginList()
+  const invalidateInstalled = useInvalidateCheckInstalled()
   const { canUpdatePlugin } = useWorkspacePluginInstallPermission()
   const marketplace = useMarketplace()
   const pluginDetails = useQuery(
@@ -75,6 +82,46 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
   const pluginDetail = pluginDetails.data
 
   const { t } = useTranslation(['workflowAgent', 'plugin', 'common', 'appLog'])
+  const upgrade = useMutation({
+    mutationFn: async ({ plugin, target }: PluginVersionSelection) => {
+      let taskId = acceptedTaskId
+      if (!taskId) {
+        const response = await startMarketplacePluginUpgrade(queryClient, {
+          new_plugin_unique_identifier: target.unique_identifier,
+          original_plugin_unique_identifier: plugin.plugin_unique_identifier,
+        })
+        if (response.all_installed || response.task?.status === TaskStatus.success) return
+        if (response.task?.status === TaskStatus.failed) {
+          const failed = response.task.plugins.find(
+            (item) => item.plugin_unique_identifier === target.unique_identifier,
+          )
+          throw new Error(failed?.message || t(($) => $.error, { ns: 'common' }))
+        }
+        if (!response.task_id) throw new Error(t(($) => $.error, { ns: 'common' }))
+        taskId = response.task_id
+        setAcceptedTaskId(taskId)
+      }
+      const result = await checkTaskStatus().check({
+        taskId,
+        pluginUniqueIdentifier: target.unique_identifier,
+      })
+      setAcceptedTaskId(null)
+      if (result.status === TaskStatus.failed)
+        throw new Error(result.error || t(($) => $.error, { ns: 'common' }))
+    },
+    onSuccess: (_data, { plugin }) => {
+      const category = plugin.declaration.category
+      void invalidateInstalled()
+      void invalidatePluginList(category)
+      if (category === PluginCategoryEnum.agent) {
+        const workspace = consoleQuery.workspaces.current
+        void queryClient.invalidateQueries({ queryKey: workspace.agentProviders.get.key() })
+        void queryClient.invalidateQueries({
+          queryKey: workspace.agentProvider.byProviderName.get.key(),
+        })
+      }
+    },
+  })
   const versionMenuLabelId = useId()
   const { formatDate } = useTimestamp()
   const dateFormat = t(($) => $.dateTimeFormat, { ns: 'appLog' }).split(' ')[0]!
@@ -90,19 +137,75 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <Dialog open={installOpen} onOpenChange={setInstallOpen}>
-        <DialogContent className="w-140" finalFocus={triggerRef}>
-          {selection && (
-            <PluginVersionInstallConfirmation
-              selection={selection}
-              onInstalled={(version) => {
-                void pluginDetails.refetch()
-                onChange?.(version)
-                setInstallOpen(false)
-              }}
-            />
-          )}
-        </DialogContent>
+      <Dialog
+        handle={installDialog}
+        onOpenChange={(open, details) => {
+          if (open) {
+            setAcceptedTaskId(null)
+            upgrade.reset()
+          } else if (upgrade.isPending && details.reason !== 'imperative-action') details.cancel()
+        }}
+      >
+        {({ payload: selection }) =>
+          selection && (
+            <DialogContent className="w-140">
+              <DialogHeader>
+                <DialogTitle>
+                  {t(($) => $['nodes.agent.installPlugin.title'], { ns: 'workflowAgent' })}
+                </DialogTitle>
+                <DialogHeaderCloseButton
+                  disabled={upgrade.isPending}
+                  aria-label={t(($) => $['operation.close'], { ns: 'common' })}
+                />
+              </DialogHeader>
+              <DialogBody>
+                <div className="mb-2 system-md-regular text-text-secondary">
+                  {t(($) => $['nodes.agent.installPlugin.desc'], { ns: 'workflowAgent' })}
+                </div>
+                <div className="flex flex-wrap content-start items-start gap-1 self-stretch rounded-2xl bg-background-section-burn p-2">
+                  <Card
+                    installed={upgrade.isSuccess}
+                    payload={pluginManifestToCardPluginProps({
+                      ...selection.plugin.declaration,
+                      icon: getIconUrl(selection.plugin.declaration.icon),
+                    })}
+                    className="w-full"
+                    titleLeft={
+                      <VersionBadge className="mx-1" size="s" variant="warning">
+                        {`${selection.plugin.version} -> ${selection.target.version}`}
+                      </VersionBadge>
+                    }
+                  />
+                </div>
+                {upgrade.isError && (
+                  <p role="alert" className="mt-2 text-text-destructive">
+                    {upgrade.error.message}
+                  </p>
+                )}
+              </DialogBody>
+              <DialogFooter>
+                <DialogClose render={<Button disabled={upgrade.isPending} />}>
+                  {t(($) => $['nodes.agent.installPlugin.cancel'], { ns: 'workflowAgent' })}
+                </DialogClose>
+                <Button
+                  variant="primary"
+                  loading={upgrade.isPending}
+                  disabled={!canUpdatePlugin}
+                  onClick={() => {
+                    if (!canUpdatePlugin || upgrade.isPending) return
+                    upgrade.mutate(selection, {
+                      onSuccess: () => installDialog.close(),
+                    })
+                  }}
+                >
+                  {acceptedTaskId && upgrade.isError
+                    ? t(($) => $['operation.retry'], { ns: 'common' })
+                    : t(($) => $['nodes.agent.installPlugin.install'], { ns: 'workflowAgent' })}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          )
+        }
       </Dialog>
       <Menu
         open={requestedOpen && !!pluginDetail && canSwitchVersion && !loadingVersions}
@@ -113,7 +216,6 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
             <TooltipTrigger
               render={
                 <MenuTrigger
-                  ref={triggerRef}
                   render={
                     <Button
                       variant="ghost"
@@ -153,10 +255,9 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
                 <MenuItem
                   key={item.unique_identifier}
                   disabled={pluginDetail.version === item.version}
-                  onClick={() => {
-                    setSelection({ plugin: pluginDetail, target: item })
-                    setInstallOpen(true)
-                  }}
+                  onClick={() =>
+                    installDialog.openWithPayload({ plugin: pluginDetail, target: item })
+                  }
                 >
                   <span>{item.version}</span>
                   {pluginDetail.version === item.version && (
@@ -176,76 +277,5 @@ export const SwitchPluginVersion: FC<SwitchPluginVersionProps> = (props) => {
         </MenuContent>
       </Menu>
     </div>
-  )
-}
-
-function PluginVersionInstallConfirmation({
-  selection,
-  onInstalled,
-}: {
-  selection: PluginVersionSelection
-  onInstalled: (version: PluginVersionSelection['target']['version']) => void
-}) {
-  const { t } = useTranslation(['workflowAgent', 'common'])
-  const { canUpdatePlugin } = useWorkspacePluginInstallPermission()
-  const { getIconUrl } = useGetIcon()
-  const mutation = useUpdatePackageFromMarketPlace()
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle>
-          {t(($) => $['nodes.agent.installPlugin.title'], { ns: 'workflowAgent' })}
-        </DialogTitle>
-        <DialogHeaderCloseButton aria-label={t(($) => $['operation.close'], { ns: 'common' })} />
-      </DialogHeader>
-      <DialogBody>
-        <div className="mb-2 system-md-regular text-text-secondary">
-          {t(($) => $['nodes.agent.installPlugin.desc'], { ns: 'workflowAgent' })}
-        </div>
-        <div className="flex flex-wrap content-start items-start gap-1 self-stretch rounded-2xl bg-background-section-burn p-2">
-          <Card
-            installed={mutation.isSuccess}
-            payload={pluginManifestToCardPluginProps({
-              ...selection.plugin.declaration,
-              icon: getIconUrl(selection.plugin.declaration.icon),
-            })}
-            className="w-full"
-            titleLeft={
-              <Badge2 className="mx-1" size="s" variant="warning">
-                {`${selection.plugin.version} -> ${selection.target.version}`}
-              </Badge2>
-            }
-          />
-        </div>
-      </DialogBody>
-      <DialogFooter>
-        {!mutation.isPending && (
-          <DialogClose render={<Button />}>
-            {t(($) => $['nodes.agent.installPlugin.cancel'], { ns: 'workflowAgent' })}
-          </DialogClose>
-        )}
-        <Button
-          variant="primary"
-          loading={mutation.isPending}
-          disabled={!canUpdatePlugin}
-          onClick={() => {
-            if (!canUpdatePlugin) return
-            mutation.mutate(
-              {
-                new_plugin_unique_identifier: selection.target.unique_identifier,
-                original_plugin_unique_identifier: selection.plugin.plugin_unique_identifier,
-              },
-              {
-                onSuccess: () => {
-                  onInstalled(selection.target.version)
-                },
-              },
-            )
-          }}
-        >
-          {t(($) => $['nodes.agent.installPlugin.install'], { ns: 'workflowAgent' })}
-        </Button>
-      </DialogFooter>
-    </>
   )
 }

@@ -1,5 +1,5 @@
 import type { ModelProviderPluginSummary } from '../index'
-import type { PluginDetail } from '@/app/components/plugins/types'
+import type { PluginDetail, UpdatePluginPayload } from '@/app/components/plugins/types'
 import {
   AlertDialog,
   AlertDialogCancelButton,
@@ -11,19 +11,22 @@ import {
   AlertDialogTitle,
 } from '@langgenius/dify-ui/alert-dialog'
 import { Button } from '@langgenius/dify-ui/button'
-import { Dialog, DialogContent } from '@langgenius/dify-ui/dialog'
+import { createDialogHandle, Dialog, DialogContent } from '@langgenius/dify-ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '#i18n'
 import Badge from '@/app/components/base/badge'
+import { GitHubInstallDialog } from '@/app/components/plugins/install-plugin/install-from-github/dialog'
 import { OperationMenu } from '@/app/components/plugins/plugin-detail-panel/operation-menu'
 import PluginInfoContent from '@/app/components/plugins/plugin-page/plugin-info'
 import { usePluginSettingsAccess } from '@/app/components/plugins/plugin-page/use-reference-setting'
 import { PluginSource } from '@/app/components/plugins/types'
-import { checkGitHubPluginUpdate } from '@/app/components/plugins/update-plugin/check-github-update'
-import { useModalContext } from '@/context/modal-context'
+import {
+  beginGitHubPluginIntent,
+  checkGitHubPluginUpdate,
+} from '@/app/components/plugins/update-plugin/check-github-update'
 import { consoleQuery } from '@/service/console'
 import { normalizeInstalledPluginDetail } from '@/service/use-plugins'
 
@@ -52,7 +55,7 @@ function ProviderCardActions(props: Props) {
   const { t } = useTranslation(['appDebug', 'common', 'plugin', 'appLog'])
   const queryClient = useQueryClient()
   const { canDeletePlugin, canUpdatePlugin } = usePluginSettingsAccess()
-  const { setShowUpdatePluginModal } = useModalContext()
+  const [githubDialog] = useState(() => createDialogHandle<UpdatePluginPayload>())
   const locale = useLocale()
   const { onUpdate } = props
   const pluginID = props.detail ? props.detail.plugin_id : props.summary.plugin_id
@@ -102,11 +105,13 @@ function ProviderCardActions(props: Props) {
   }
   const handleUpdate = async () => {
     if (!canUpdatePlugin) return
+    const isCurrent = beginGitHubPluginIntent(queryClient)
     try {
       const loaded = await loadDetail()
-      if (!loaded) return
+      if (!loaded || !isCurrent()) return
       if (isFromGitHub) {
-        await checkGitHubPluginUpdate(loaded, setShowUpdatePluginModal, handlePluginChanged)
+        const update = await checkGitHubPluginUpdate(loaded, isCurrent)
+        if (update) githubDialog.openWithPayload(update)
       }
     } catch {}
   }
@@ -122,6 +127,9 @@ function ProviderCardActions(props: Props) {
 
   return (
     <>
+      {canUpdatePlugin && isFromGitHub && (
+        <GitHubInstallDialog handle={githubDialog} onUpdated={handlePluginChanged} />
+      )}
       {!!version && <Badge uppercase={false} text={version} />}
       {source === PluginSource.debugging && (
         <Badge
