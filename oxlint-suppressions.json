@@ -2808,9 +2808,6 @@
     }
   },
   "web/app/components/integrations/tool-provider-list.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 1
-    },
     "typescript/no-misused-promises": {
       "count": 3
     }
@@ -3320,14 +3317,6 @@
       "count": 3
     }
   },
-  "web/app/components/plugins/plugin-page/plugins-panel.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 1
-    },
-    "typescript/no-misused-promises": {
-      "count": 1
-    }
-  },
   "web/app/components/plugins/reference-setting-modal/auto-update-setting/__tests__/tool-picker.spec.tsx": {
     "react/button-has-type": {
       "count": 1
@@ -3755,11 +3744,6 @@
   },
   "web/app/components/tools/types.ts": {
     "typescript/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "web/app/components/tools/workflow-tool/hooks/use-configure-button.ts": {
-    "typescript/no-floating-promises": {
       "count": 4
     }
   },
@@ -4217,14 +4201,6 @@
   "web/app/components/workflow/hooks/use-workflow-variables.ts": {
     "typescript/no-explicit-any": {
       "count": 1
-    }
-  },
-  "web/app/components/workflow/hooks/use-workflow.ts": {
-    "react/immutability": {
-      "count": 2
-    },
-    "react/memo-dependencies": {
-      "count": 2
     }
   },
   "web/app/components/workflow/index.tsx": {

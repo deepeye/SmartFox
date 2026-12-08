@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { OperationButton } from '@/app/components/app/configuration/base/operation-button'
 import { ToolTrigger } from '@/app/components/plugins/plugin-detail-panel/tool-selector/components/tool-trigger'
 import { CollectionType } from '@/app/components/tools/types'
+import { createMutationInvalidation } from '@/service/console/mutation-invalidation'
 import { seedModelProviderQueries } from '@/test/console/model-provider'
 import {
   createConsoleQueryClient,
@@ -54,6 +55,7 @@ vi.mock('@/service/console', async (importOriginal) => {
   return {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
+      'workspaces.current.toolProvider.api.add.post': api.createCustom,
       'workspaces.current.tools.builtin.get': getBuiltInTools,
       'workspaces.current.tools.api.get': getCustomTools,
       'workspaces.current.tools.workflow.get': getWorkflowTools,
@@ -61,7 +63,6 @@ vi.mock('@/service/console', async (importOriginal) => {
       'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
     }),
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
-      'workspaces.current.toolProvider.api.add.post': api.createCustom,
       'workspaces.current.toolProvider.api.schema.post': api.parseSchema,
       'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
       'workspaces.current.plugin.permission.fetch.get': async () => ({
@@ -182,7 +183,8 @@ const renderToolPicker = (props: Partial<React.ComponentProps<typeof ToolPicker>
 describe('ToolPicker', () => {
   beforeEach(() => {
     mockWorkspacePermissionKeys = ['tool.manage', 'plugin.install']
-    queryClient = createConsoleQueryClient()
+    // The app's client refreshes the custom tool catalog after a tool is created.
+    queryClient = createConsoleQueryClient({ invalidation: createMutationInvalidation() })
     seedToolProviders(queryClient, { builtInTools, customTools, workflowTools, mcpTools })
     seedModelProviderQueries(queryClient)
     getBuiltInTools.mockReset().mockResolvedValue(builtInTools)

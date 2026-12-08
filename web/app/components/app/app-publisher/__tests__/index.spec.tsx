@@ -47,13 +47,12 @@ vi.mock('@/service/console', async (importOriginal) => {
   const { withConsoleResponses, withConsoleClientResponses } =
     await import('@/test/console/service-responses')
   const { createConsoleQuery } = await import('@/service/console/query-policies')
-  const consoleClient = withConsoleClientResponses(actual.consoleClient, {
-    'workspaces.current.toolProvider.workflow.create.post': api.createTool,
-  })
+  const consoleClient = withConsoleClientResponses(actual.consoleClient, {})
   return {
     ...actual,
     consoleQuery: withConsoleResponses(createConsoleQuery(consoleClient), {
       'apps.byAppId.workflows.byWorkflowId.patch': api.patch,
+      'workspaces.current.toolProvider.workflow.create.post': api.createTool,
       'apps.byAppId.workflows.publish.get': api.published,
       'enterprise.appDeploy.deploymentService.listAppEnvironments': api.environments,
       'enterprise.appDeploy.deploymentService.listEnvironmentDeployments': api.deployments,
