@@ -96,9 +96,10 @@ async function setup(initialAgents: AgentAppPartial[]) {
     await fake()
   })
   await expect.element(screen.getByRole('list', { name: 'Agent list', exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Learn more about Agent')).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Learn more about Agent' }))
-    .toHaveAttribute('href', 'https://docs.dify.ai/en/self-host/use-dify/build/new-agent/overview')
+    .not.toBeInTheDocument()
   const actions = (name: string) => screen.getByRole('button', { name: `More actions for ${name}` })
   const openDelete = async (name: string) => {
     await screen.getByRole('link', { name, exact: true }).hover()

@@ -173,7 +173,7 @@ describe('AppDetailLayout', () => {
       )
 
       await waitFor(() => {
-        expect(document.title).toBe(`${pageTitle} · Demo App - Dify`)
+        expect(document.title).toBe(`${pageTitle} · Demo App - SmartFox`)
       })
     })
 
@@ -185,7 +185,7 @@ describe('AppDetailLayout', () => {
       )
 
       await waitFor(() => {
-        expect(document.title).toBe('common.appMenus.promptEng · Demo App - Dify')
+        expect(document.title).toBe('common.appMenus.promptEng · Demo App - SmartFox')
       })
 
       act(() => {
@@ -196,7 +196,7 @@ describe('AppDetailLayout', () => {
       })
 
       await waitFor(() => {
-        expect(document.title).toBe('common.appMenus.promptEng · Renamed App - Dify')
+        expect(document.title).toBe('common.appMenus.promptEng · Renamed App - SmartFox')
       })
       expect(mockAppResponse).toHaveBeenCalled()
     })

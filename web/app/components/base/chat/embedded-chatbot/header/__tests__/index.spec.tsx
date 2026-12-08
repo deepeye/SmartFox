@@ -90,7 +90,7 @@ describe('EmbeddedChatbot Header', () => {
       render(<Header title="Test Chatbot" />)
 
       expect(screen.getByText('share.chat.poweredBy')).toBeInTheDocument()
-      expect(screen.getByAltText('Dify')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'SmartFox' })).toBeInTheDocument()
     })
 
     it('should render custom logo when provided in appData', () => {
@@ -120,10 +120,10 @@ describe('EmbeddedChatbot Header', () => {
       expect(img).toHaveAttribute('src', 'https://example.com/workspace.png')
     })
 
-    it('should render Dify logo when branding is disabled', () => {
+    it('should render the SmartFox logo when branding is disabled', () => {
       mockBranding = { enabled: false, workspace_logo: '' }
       render(<Header title="Test Chatbot" />)
-      expect(screen.getByAltText('Dify')).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'SmartFox' })).toBeInTheDocument()
     })
 
     it('should NOT render branding when remove_webapp_brand is true', () => {

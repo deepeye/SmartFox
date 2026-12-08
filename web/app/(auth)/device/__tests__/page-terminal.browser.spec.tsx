@@ -72,7 +72,7 @@ it.each([
   await code.fill('ABCD-3456')
   await screen.getByRole('button', { name: 'deviceFlow.codeEntry.continue' }).click()
   await expect.element(screen.getByRole('heading', { name: title })).toBeVisible()
-  await expect.poll(() => document.title).toBe(`${title} - Dify`)
+  await expect.poll(() => document.title).toBe(`${title} - SmartFox`)
   await screen.getByRole('button', { name: retry }).click()
   await expect.element(code).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: title })).not.toBeInTheDocument()
@@ -110,7 +110,7 @@ async function enterDeviceCodeForChooser(sso: boolean) {
   const { screen } = await renderDevicePage({ sso })
   const code = screen.getByRole('textbox')
   await expect.element(code).toHaveFocus()
-  await expect.poll(() => document.title).toBe('deviceFlow.codeEntry.title - Dify')
+  await expect.poll(() => document.title).toBe('deviceFlow.codeEntry.title - SmartFox')
   await expect
     .element(screen.getByRole('heading', { name: 'deviceFlow.errorSso.title' }))
     .not.toBeInTheDocument()

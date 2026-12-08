@@ -14,12 +14,12 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useQueryState } from 'nuqs'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TextLink } from '@/app/components/base/text-link'
 import {
   pricingQueryParamName,
   pricingQueryParser,
 } from '@/app/components/billing/pricing/query-params'
 import { useDocLink } from '@/context/i18n'
+import { DocLink } from '@/features/branding/doc-link'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import useTimestamp from '@/hooks/use-timestamp'
 import Link from '@/next/link'
@@ -97,9 +97,9 @@ const ExpireNoticeModalContent = ({ expireAt, expired, onClose }: Omit<Props, 'o
         </div>
       </DialogBody>
       <DialogFooter>
-        <TextLink className="me-auto system-xs-regular" href={eduDocLink} target="_blank">
+        <DocLink className="me-auto system-xs-regular" href={eduDocLink}>
           {t(($) => $.learn, { ns: 'education' })}
-        </TextLink>
+        </DocLink>
         {expired && deploymentEdition === 'CLOUD' ? (
           <Button
             onClick={() => {

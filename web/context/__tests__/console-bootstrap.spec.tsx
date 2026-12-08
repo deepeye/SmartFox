@@ -10,12 +10,9 @@ import { ExternalServiceSync } from '@/app/(console)/external-service-sync'
 import { flushRegistrationSuccess } from '@/app/components/base/amplitude/registration-tracking'
 import { setUserId, setUserProperties } from '@/app/components/base/amplitude/utils'
 import { setAnalyticsConsent } from '@/app/components/base/analytics-consent/consent-store'
-import { zendeskRuntime } from '@/app/components/base/zendesk/runtime'
-import { ZENDESK_FIELD_IDS } from '@/config'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { consoleQuery } from '@/service/console'
 import { seedAccountProfileQuery } from '@/test/console/account-profile'
-import { createFeaturesFixture } from '@/test/console/features-fixture'
 import { createSystemFeaturesFixture } from '@/test/console/system-features'
 import {
   datasetDefaultPermissionKeysAtom,
@@ -121,12 +118,6 @@ vi.mock('@/app/components/base/amplitude/registration-tracking', () => ({
   flushRegistrationSuccess: vi.fn(),
   subscribeRegistrationSuccess: () => () => {},
   getRegistrationSuccessSnapshot: () => 0,
-}))
-
-vi.mock('@/app/components/base/zendesk/runtime', () => ({
-  zendeskRuntime: {
-    setConversationFields: vi.fn(),
-  },
 }))
 
 function ConsoleBootstrapProbe() {
@@ -330,49 +321,9 @@ describe('Console bootstrap', () => {
   })
 
   describe('External side effects', () => {
-    it('should sync Zendesk fields and Amplitude identity when bootstrap data is available', async () => {
+    it('should sync Amplitude identity when bootstrap data is available', async () => {
       renderConsoleBootstrap()
 
-      await waitFor(() => {
-        expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-          [
-            {
-              id: ZENDESK_FIELD_IDS.ENVIRONMENT,
-              value: 'cloud',
-            },
-          ],
-          'CLOUD',
-        )
-      })
-      expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-        [
-          {
-            id: ZENDESK_FIELD_IDS.VERSION,
-            value: '1.0.1',
-          },
-        ],
-        'CLOUD',
-      )
-      expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-        [
-          {
-            id: ZENDESK_FIELD_IDS.EMAIL,
-            value: 'user@example.com',
-          },
-        ],
-        'CLOUD',
-      )
-      await waitFor(() => {
-        expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-          [
-            {
-              id: ZENDESK_FIELD_IDS.WORKSPACE_ID,
-              value: 'workspace-1',
-            },
-          ],
-          'CLOUD',
-        )
-      })
       await waitFor(() => {
         expect(setUserId).toHaveBeenCalledWith('user@example.com')
         const properties = vi.mocked(setUserProperties).mock.calls.at(-1)?.[0]
@@ -386,111 +337,6 @@ describe('Console bootstrap', () => {
         )
         expect(properties).not.toHaveProperty('workspace_status')
         expect(flushRegistrationSuccess).toHaveBeenCalled()
-      })
-    })
-
-    it('syncs the actual plan only after features arrive and follows plan changes', async () => {
-      ZENDESK_FIELD_IDS.PLAN = 'plan-field'
-      try {
-        const { queryClient } = renderConsoleBootstrap()
-        await waitFor(() => expect(zendeskRuntime.setConversationFields).toHaveBeenCalled())
-        expect(
-          vi
-            .mocked(zendeskRuntime.setConversationFields)
-            .mock.calls.flatMap(([fields]) => fields)
-            .some((field) => field.id === 'plan-field'),
-        ).toBe(false)
-        act(() =>
-          queryClient.setQueryData(
-            consoleQuery.features.get.queryKey(),
-            createFeaturesFixture({
-              billing: { subscription: { plan: 'professional', interval: 'month' } },
-            }),
-          ),
-        )
-        await waitFor(() =>
-          expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-            [{ id: 'plan-field', value: 'professional-plan' }],
-            'CLOUD',
-          ),
-        )
-        act(() =>
-          queryClient.setQueryData(
-            consoleQuery.features.get.queryKey(),
-            createFeaturesFixture({
-              billing: { subscription: { plan: 'team', interval: 'month' } },
-            }),
-          ),
-        )
-        await waitFor(() =>
-          expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-            [{ id: 'plan-field', value: 'team-plan' }],
-            'CLOUD',
-          ),
-        )
-      } finally {
-        ZENDESK_FIELD_IDS.PLAN = ''
-      }
-    })
-
-    it('should not sync Zendesk fields outside cloud deployments', async () => {
-      mockSystemFeaturesState.data = createSystemFeaturesFixture({
-        deployment_edition: 'COMMUNITY',
-      })
-
-      renderConsoleBootstrap()
-
-      await screen.findByText('workspace:Workspace')
-      expect(zendeskRuntime.setConversationFields).not.toHaveBeenCalled()
-    })
-
-    it('should resync only changed Zendesk fields', async () => {
-      const { queryClient, rerender } = renderConsoleBootstrap()
-
-      await screen.findByText('workspace:Workspace')
-      await waitFor(() =>
-        expect(zendeskRuntime.setConversationFields).toHaveBeenCalledWith(
-          [{ id: ZENDESK_FIELD_IDS.VERSION, value: '1.0.1' }],
-          'CLOUD',
-        ),
-      )
-      vi.mocked(zendeskRuntime.setConversationFields).mockClear()
-
-      rerender(
-        <JotaiProvider>
-          <QueryClientProvider client={queryClient}>
-            <TestQueryClientHydrator queryClient={queryClient}>
-              <Suspense fallback={<span>loading</span>}>
-                <ExternalServiceSync />
-                <ConsoleBootstrapProbe />
-              </Suspense>
-            </TestQueryClientHydrator>
-          </QueryClientProvider>
-        </JotaiProvider>,
-      )
-      expect(zendeskRuntime.setConversationFields).not.toHaveBeenCalled()
-
-      act(() => {
-        queryClient.setQueryData(userProfileQueryOptions().queryKey, {
-          ...mockUserProfileResponseState.data,
-          profile: {
-            ...mockUserProfileResponseState.data.profile,
-            email: 'updated@example.com',
-          },
-        })
-      })
-
-      await waitFor(() => {
-        expect(zendeskRuntime.setConversationFields).toHaveBeenCalledOnce()
-        expect(zendeskRuntime.setConversationFields).toHaveBeenLastCalledWith(
-          [
-            {
-              id: ZENDESK_FIELD_IDS.EMAIL,
-              value: 'updated@example.com',
-            },
-          ],
-          'CLOUD',
-        )
       })
     })
 

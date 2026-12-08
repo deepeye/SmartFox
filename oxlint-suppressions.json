@@ -2660,11 +2660,6 @@
       "count": 1
     }
   },
-  "web/app/components/header/account-setting/model-provider-page/model-selector/marketplace-section.tsx": {
-    "typescript/no-misused-promises": {
-      "count": 1
-    }
-  },
   "web/app/components/header/account-setting/model-provider-page/model-selector/popup-item.tsx": {
     "typescript/no-misused-promises": {
       "count": 1
@@ -3010,11 +3005,6 @@
       "count": 1
     }
   },
-  "web/app/components/plugins/marketplace/search-input.tsx": {
-    "typescript/no-misused-promises": {
-      "count": 2
-    }
-  },
   "web/app/components/plugins/plugin-auth/app-user-auth/index.tsx": {
     "react/refs": {
       "count": 1
@@ -3303,14 +3293,6 @@
   "web/app/components/plugins/plugin-page/__tests__/plugins-panel.spec.tsx": {
     "react/button-has-type": {
       "count": 4
-    }
-  },
-  "web/app/components/plugins/plugin-page/category-marketplace-panel.tsx": {
-    "react/no-object-type-as-default-prop": {
-      "count": 1
-    },
-    "typescript/no-misused-promises": {
-      "count": 2
     }
   },
   "web/app/components/plugins/plugin-page/context-provider.tsx": {
@@ -3725,11 +3707,6 @@
       "count": 1
     }
   },
-  "web/app/components/tools/marketplace/__tests__/hooks.spec.ts": {
-    "typescript/no-floating-promises": {
-      "count": 1
-    }
-  },
   "web/app/components/tools/mcp/detail/content.tsx": {
     "typescript/no-floating-promises": {
       "count": 1
@@ -3925,24 +3902,9 @@
       "count": 1
     }
   },
-  "web/app/components/workflow/block-selector/featured-tools.tsx": {
-    "typescript/no-misused-promises": {
-      "count": 1
-    }
-  },
-  "web/app/components/workflow/block-selector/featured-triggers.tsx": {
-    "typescript/no-misused-promises": {
-      "count": 1
-    }
-  },
   "web/app/components/workflow/block-selector/index.tsx": {
     "react/no-object-type-as-default-prop": {
       "count": 2
-    }
-  },
-  "web/app/components/workflow/block-selector/marketplace-plugin/list.tsx": {
-    "react/exhaustive-effect-dependencies": {
-      "count": 1
     }
   },
   "web/app/components/workflow/block-selector/snippets/index.tsx": {
@@ -5704,11 +5666,6 @@
     },
     "typescript/no-floating-promises": {
       "count": 1
-    }
-  },
-  "web/context/__tests__/console-bootstrap.spec.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 2
     }
   },
   "web/context/web-app-provider.tsx": {

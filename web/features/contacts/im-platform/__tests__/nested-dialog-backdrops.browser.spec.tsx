@@ -202,12 +202,8 @@ it('dims Settings behind the nested Email configuration and removes the scrim wh
         .click(),
   })
   try {
-    await expect
-      .element(popup.getByRole('link', { name: /^Learn more\b/ }))
-      .toHaveAttribute(
-        'href',
-        'https://docs.dify.ai/en/self-host/use-dify/workspace/channels/overview',
-      )
+    await expect.element(popup.getByText('Learn more', { exact: true })).toBeVisible()
+    await expect.element(popup.getByRole('link', { name: 'Learn more' })).not.toBeInTheDocument()
     await closeNestedBackdropPopup(popup)
   } finally {
     client.clear()

@@ -425,10 +425,10 @@ it('keeps ingestion unavailable without use permission while allowing a release'
   await openPublisher(user)
   expect(screen.getByRole('button', { name: 'pipeline.common.goToAddDocuments' })).toBeDisabled()
   expect(publishButton()).toBeEnabled()
-  const apiReference = screen.getByRole('link', { name: 'workflow.common.accessAPIReference' })
-  expect(apiReference.getAttribute('href')).toContain('/api-reference/guides/knowledge')
-  expect(apiReference).toHaveAttribute('target', '_blank')
-  expect(apiReference).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(screen.getByText('workflow.common.accessAPIReference')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'workflow.common.accessAPIReference' }),
+  ).not.toBeInTheDocument()
 })
 
 it('prevents another template submission while the first request is pending', async () => {

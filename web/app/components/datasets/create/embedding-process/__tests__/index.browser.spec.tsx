@@ -235,11 +235,10 @@ it('offers the real processing-priority upgrade for a cloud sandbox', async () =
     .toBeEnabled()
 })
 
-it('links to the real API reference and refreshes subscribed documents on navigation', async () => {
+it('hides the API reference when docs are disabled and refreshes subscribed documents on navigation', async () => {
   const screen = await setup({ showDocumentSummary: true })
-  await expect
-    .element(screen.getByRole('link', { name: 'Access the API' }))
-    .toHaveAttribute('href', 'https://docs.dify.ai/en/api-reference/guides/knowledge')
+  await expect.element(screen.getByText('Access the API')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Access the API' })).not.toBeInTheDocument()
   const summary = screen.getByRole('status', { name: 'Documents in knowledge' })
   await expect.element(summary).toHaveTextContent('1')
   const link = screen.getByRole('link', { name: 'datasetCreation.stepThree.navTo' })

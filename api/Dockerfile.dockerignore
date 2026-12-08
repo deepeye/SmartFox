@@ -44,3 +44,6 @@ api/tests
 # Editor configuration
 **/.vscode/
 **/.idea/
+# Include NLTK data for offline installation
+!nltk_data/
+!nltk_data/**

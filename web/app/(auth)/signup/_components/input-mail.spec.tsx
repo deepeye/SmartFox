@@ -64,11 +64,11 @@ describe('InputMail Form', () => {
 
   // Prop-driven branding content visibility.
   describe('Props', () => {
-    it('should show terms links when branding is disabled', () => {
+    it('should not show third-party terms links when branding is disabled', () => {
       renderForm({ brandingEnabled: false })
 
-      expect(screen.getByRole('link', { name: 'login.tos' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'login.pp' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'login.tos' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'login.pp' })).not.toBeInTheDocument()
     })
 
     it('should hide terms links when branding is enabled', () => {
