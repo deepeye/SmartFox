@@ -50,11 +50,9 @@ export function AgentAccessPage({ agentId }: AgentAccessPageProps) {
             <DocLink
               href={docLink('/use-dify/publish/webapp/web-app-settings')}
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-sm text-text-accent hover:underline focus-visible:ring-2 focus-visible:ring-state-accent-solid focus-visible:outline-hidden"
+              className="shrink-0"
             >
               {t(($) => $['agentDetail.access.learnMore'])}
-              <span aria-hidden className="i-ri-external-link-line size-3" />
             </DocLink>
           </p>
         </div>

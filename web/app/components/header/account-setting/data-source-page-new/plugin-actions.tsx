@@ -1,12 +1,12 @@
 'use client'
 
 import type { PluginDetail } from '@/app/components/plugins/types'
+import { Badge } from '@langgenius/dify-ui/badge'
 import { Button } from '@langgenius/dify-ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
 import { memo, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import Badge from '@/app/components/base/badge'
-import { HeaderModals } from '@/app/components/plugins/plugin-detail-panel/detail-header/components'
+import HeaderModals from '@/app/components/plugins/plugin-detail-panel/detail-header/components/header-modals'
 import { useDetailHeaderState } from '@/app/components/plugins/plugin-detail-panel/detail-header/hooks/use-detail-header-state'
 import { usePluginOperations } from '@/app/components/plugins/plugin-detail-panel/detail-header/hooks/use-plugin-operations'
 import { OperationMenu } from '@/app/components/plugins/plugin-detail-panel/operation-menu'
@@ -45,7 +45,7 @@ const DataSourcePluginActions = ({ detail, onUpdate }: Props) => {
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      {!!displayVersion && <Badge uppercase={false} text={displayVersion} />}
+      {!!displayVersion && <Badge size="md">{displayVersion}</Badge>}
       {canUpdatePlugin && isFromGitHub && (
         <Tooltip>
           <TooltipTrigger

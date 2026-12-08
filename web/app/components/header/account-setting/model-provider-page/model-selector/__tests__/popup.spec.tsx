@@ -9,6 +9,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { useState } from 'react'
 import { ModelCredentialDialog } from '@/app/components/header/account-setting/model-provider-page/model-modal/dialog'
 import { consoleQuery } from '@/service/console'
+import { createMutationInvalidation } from '@/service/console/mutation-invalidation'
 import {
   createCatalogModelFixture,
   createModelCatalogFixture,
@@ -34,6 +35,7 @@ const api = vi.hoisted(() => ({
     vi.fn<typeof consoleClient.workspaces.current.modelProviders.byProvider.credentials.post>(),
   editCredential:
     vi.fn<typeof consoleClient.workspaces.current.modelProviders.byProvider.credentials.put>(),
+  credits: vi.fn<typeof consoleClient.workspaces.current.modelProviders.credits.get>(),
   locale: 'en-US',
 }))
 vi.mock('#i18n', async (importOriginal) => ({
@@ -51,16 +53,17 @@ vi.mock('@/service/console', async (importOriginal) => {
   return {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
-      'workspaces.current.modelProviders.summary.get': api.summary,
-      'workspaces.current.modelProviders.get': api.providers,
-      'workspaces.current.modelProviders.byProvider.credentials.get': api.credential,
-      'workspaces.current.models.modelTypes.byModelType.get': api.catalog,
-    }),
-    consoleClient: withConsoleClientResponses(actual.consoleClient, {
-      'workspaces.current.plugin.install.marketplace.post': api.install,
-      'workspaces.current.plugin.tasks.byTaskId.get': api.task,
       'workspaces.current.modelProviders.byProvider.credentials.post': api.addCredential,
       'workspaces.current.modelProviders.byProvider.credentials.put': api.editCredential,
+      'workspaces.current.modelProviders.summary.get': api.summary,
+      'workspaces.current.modelProviders.get': api.providers,
+      'workspaces.current.modelProviders.credits.get': api.credits,
+      'workspaces.current.modelProviders.byProvider.credentials.get': api.credential,
+      'workspaces.current.models.modelTypes.byModelType.get': api.catalog,
+      'workspaces.current.plugin.install.marketplace.post': api.install,
+    }),
+    consoleClient: withConsoleClientResponses(actual.consoleClient, {
+      'workspaces.current.plugin.tasks.byTaskId.get': api.task,
     }),
   }
 })
@@ -198,22 +201,31 @@ async function setup(
   const modelList = props.modelList ?? catalog
   const summary = options.summary ?? summaryFor(modelList)
   api.summary.mockResolvedValue(summary)
-  const queryClient = createConsoleQueryClient()
+  // Like the app's client: a successful write refreshes its own domain.
+  const queryClient = createConsoleQueryClient({ invalidation: createMutationInvalidation() })
   queryClient.setQueryData(
     consoleQuery.workspaces.current.modelProviders.summary.get.queryKey(),
     summary,
   )
-  queryClient.setQueryData(consoleQuery.workspaces.current.modelProviders.credits.get.queryKey(), {
-    ...createModelCreditsFixture(),
-    ...options.credits,
-  })
+  const credits = { ...createModelCreditsFixture(), ...options.credits }
+  api.credits.mockResolvedValue(credits)
+  queryClient.setQueryData(
+    consoleQuery.workspaces.current.modelProviders.credits.get.queryKey(),
+    credits,
+  )
   const onSelect = vi.fn<HarnessProps['onSelect']>()
   const onHide = vi.fn()
   await act(async () =>
     renderWithConsoleQuery(
       <NuqsTestingAdapter>
         <>
-          <Harness modelList={modelList} onSelect={onSelect} onHide={onHide} {...props} />
+          <Harness
+            modelList={modelList}
+            onSelect={onSelect}
+            onHide={onHide}
+            onConfigureEmptyState={vi.fn()}
+            {...props}
+          />
           <ModelCredentialDialog />
         </>
       </NuqsTestingAdapter>,
@@ -287,19 +299,28 @@ describe('searching real model options', () => {
     ['gpt54', ['GPT 5.4 Mini']],
     ['gemni', ['gemini-pro']],
     ['azure_openai', ['azure-model']],
-    ['unknown-provider', []],
   ])('filters by %s without exposing unrelated providers or models', async (query, expected) => {
     const { user } = await setup()
     await user.type(searchInput(), query)
-    for (const label of catalogLabels) {
-      const option = screen.queryByRole('button', { name: label })
-      if (expected.includes(label)) expect(option).toBeInTheDocument()
-      else expect(option).not.toBeInTheDocument()
-    }
-    if (!expected.length)
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'modelProvider.modelProvider.selector.noModelFoundForSearch',
-      )
+    const visibleLabels = catalogLabels.filter((label) =>
+      screen.queryByRole('button', { name: label }),
+    )
+    expect(visibleLabels).toEqual(expected)
+    expect(
+      screen.queryByText('modelProvider.modelProvider.selector.noModelFoundForSearch'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows an empty status when search matches no models', async () => {
+    const { user } = await setup()
+    await user.type(searchInput(), 'unknown-provider')
+    const visibleLabels = catalogLabels.filter((label) =>
+      screen.queryByRole('button', { name: label }),
+    )
+    expect(visibleLabels).toEqual([])
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'modelProvider.modelProvider.selector.noModelFoundForSearch',
+    )
   })
 
   it('restores options after clearing search and selects the actual provider/model pair', async () => {

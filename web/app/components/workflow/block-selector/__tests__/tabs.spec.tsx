@@ -1,16 +1,17 @@
+import type { ReactElement } from 'react'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import * as React from 'react'
+import { createRef, useState } from 'react'
 import { renderWithConsoleQuery } from '@/test/console/query-data'
 import { createToolProviderFixture } from '@/test/console/tool-provider-fixture'
 import { createTestWorkflowStore } from '../../__tests__/workflow-test-env'
-import { WorkflowContext } from '../../context'
+import { WorkflowContext } from '../../store/workflow'
 import { BlockSelectorPanels } from '../tabs'
 import { TabType } from '../types'
 
-const render = (ui: React.ReactElement) =>
+const render = (ui: ReactElement) =>
   renderWithConsoleQuery(
-    <WorkflowContext.Provider value={createTestWorkflowStore()}>{ui}</WorkflowContext.Provider>,
+    <WorkflowContext value={createTestWorkflowStore()}>{ui}</WorkflowContext>,
   )
 
 const { mockToolsState } = vi.hoisted(() => ({
@@ -35,6 +36,23 @@ vi.mock('@/service/console', async (importOriginal) => {
       'workspaces.current.tools.workflow.get': async () => mockToolsState.workflowTools,
       'workspaces.current.tools.mcp.get': async () => mockToolsState.mcpTools,
     }),
+  }
+})
+
+vi.mock('@/service/marketplace', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/service/marketplace')>()
+  const { createTanstackQueryUtils } = await import('@orpc/tanstack-query')
+  const stubs: Record<string, unknown> = {
+    collectionPlugins: async () => ({ data: { plugins: [] } }),
+  }
+  const marketplaceClient = new Proxy(actual.marketplaceClient, {
+    get: (target, key, receiver) =>
+      typeof key === 'string' && key in stubs ? stubs[key] : Reflect.get(target, key, receiver),
+  })
+  return {
+    ...actual,
+    marketplaceClient,
+    marketplaceQuery: createTanstackQueryUtils(marketplaceClient, { path: ['marketplace'] }),
   }
 })
 
@@ -79,7 +97,7 @@ describe('Tabs', () => {
 
   const baseProps = {
     defaultTab: TabType.Start,
-    searchInputRef: React.createRef<HTMLInputElement>(),
+    searchInputRef: createRef<HTMLInputElement>(),
     onSelect: vi.fn(),
     onRequestClose: vi.fn(),
     blocks: [],
@@ -94,9 +112,9 @@ describe('Tabs', () => {
     const user = userEvent.setup()
     render(<BlockSelectorPanels {...baseProps} />)
 
-    expect(screen.getByText('start-content'))!.toBeInTheDocument()
+    expect(screen.getByText('start-content')).toBeInTheDocument()
     await user.hover(screen.getByRole('tab', { name: 'Blocks' }))
-    expect(await screen.findByText('workflow.tabs.startDisabledTip'))!.toBeInTheDocument()
+    expect(await screen.findByText('workflow.tabs.startDisabledTip')).toBeInTheDocument()
   })
 
   it('should expose tab semantics and use manual keyboard activation', async () => {
@@ -137,7 +155,7 @@ describe('Tabs', () => {
     const user = userEvent.setup()
 
     function Harness() {
-      const [tabs, setTabs] = React.useState(baseProps.tabs)
+      const [tabs, setTabs] = useState(baseProps.tabs)
 
       return (
         <>
@@ -178,7 +196,7 @@ describe('Tabs', () => {
       />,
     )
 
-    expect(screen.getByText('sources-content'))!.toBeInTheDocument()
+    expect(screen.getByText('sources-content')).toBeInTheDocument()
   })
 
   it('keeps search state independent for each tab during the popup session', async () => {
@@ -218,7 +236,7 @@ describe('Tabs', () => {
   it('should compose start content directly without tab semantics in standalone mode', () => {
     render(<BlockSelectorPanels {...baseProps} standalonePanel={TabType.Start} />)
 
-    expect(screen.getByText('start-content'))!.toBeInTheDocument()
+    expect(screen.getByText('start-content')).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
   })
 })

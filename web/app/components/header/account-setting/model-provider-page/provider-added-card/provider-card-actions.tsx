@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@langgenius/dify-ui/alert-dialog'
+import { Badge } from '@langgenius/dify-ui/badge'
 import { Button } from '@langgenius/dify-ui/button'
 import { createDialogHandle, Dialog, DialogContent } from '@langgenius/dify-ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
@@ -17,7 +18,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '#i18n'
-import Badge from '@/app/components/base/badge'
 import { GitHubInstallDialog } from '@/app/components/plugins/install-plugin/install-from-github/dialog'
 import { OperationMenu } from '@/app/components/plugins/plugin-detail-panel/operation-menu'
 import PluginInfoContent from '@/app/components/plugins/plugin-page/plugin-info'
@@ -27,22 +27,24 @@ import {
   beginGitHubPluginIntent,
   checkGitHubPluginUpdate,
 } from '@/app/components/plugins/update-plugin/check-github-update'
+import { reportRequestError } from '@/app/query-error-toast'
 import { consoleQuery } from '@/service/console'
+import { invalidateQueryKeys } from '@/service/query-invalidation'
 import { normalizeInstalledPluginDetail } from '@/service/use-plugins'
 
 type Props =
-  | Readonly<{
+  | {
       summary: ModelProviderPluginSummary
       providerLabel: string
       onUpdate?: () => void | Promise<void>
       detail?: never
-    }>
-  | Readonly<{
+    }
+  | {
       detail: PluginDetail
       onUpdate?: () => void | Promise<void>
       summary?: never
       providerLabel?: never
-    }>
+    }
 
 const pluginSourceMap: Record<ModelProviderPluginSummary['source'], PluginSource> = {
   github: PluginSource.github,
@@ -68,18 +70,12 @@ function ProviderCardActions(props: Props) {
 
   const handlePluginChanged = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: consoleQuery.workspaces.current.modelProviders.summary.get.key(),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: consoleQuery.workspaces.current.plugin.installedIds.get.key(),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: consoleQuery.workspaces.current.plugin.list.installations.ids.post.key(),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: consoleQuery.workspaces.current.modelProviders.get.key(),
-      }),
+      invalidateQueryKeys(queryClient, [
+        consoleQuery.workspaces.current.modelProviders.summary.get.key(),
+        consoleQuery.workspaces.current.plugin.installedIds.get.key(),
+        consoleQuery.workspaces.current.plugin.list.installations.ids.post.key(),
+        consoleQuery.workspaces.current.modelProviders.get.key(),
+      ]),
     ])
     await onUpdate?.()
   }
@@ -89,6 +85,7 @@ function ProviderCardActions(props: Props) {
     const response = await queryClient.query(
       consoleQuery.workspaces.current.plugin.list.installations.ids.post.queryOptions({
         input: { body: { plugin_ids: [pluginID] } },
+        meta: { errorToast: false },
       }),
     )
     return response.plugins[0] ? normalizeInstalledPluginDetail(response.plugins[0]) : undefined
@@ -101,7 +98,9 @@ function ProviderCardActions(props: Props) {
         setInfo(loaded)
         setInfoOpen(true)
       }
-    } catch {}
+    } catch (error) {
+      reportRequestError(error)
+    }
   }
   const handleUpdate = async () => {
     if (!canUpdatePlugin) return
@@ -113,7 +112,9 @@ function ProviderCardActions(props: Props) {
         const update = await checkGitHubPluginUpdate(loaded, isCurrent)
         if (update) githubDialog.openWithPayload(update)
       }
-    } catch {}
+    } catch (error) {
+      reportRequestError(error)
+    }
   }
   const remove = useMutation(
     consoleQuery.workspaces.current.plugin.uninstall.post.mutationOptions({
@@ -130,14 +131,11 @@ function ProviderCardActions(props: Props) {
       {canUpdatePlugin && isFromGitHub && (
         <GitHubInstallDialog handle={githubDialog} onUpdated={handlePluginChanged} />
       )}
-      {!!version && <Badge uppercase={false} text={version} />}
+      {!!version && <Badge size="md">{version}</Badge>}
       {source === PluginSource.debugging && (
-        <Badge
-          className="border-state-warning-active bg-state-warning-hover text-text-warning"
-          size="xs"
-          uppercase={false}
-          text={t(($) => $['operation.debugConfig'], { ns: 'appDebug' })}
-        />
+        <Badge tone="warning" size="xs">
+          {t(($) => $['operation.debugConfig'], { ns: 'appDebug' })}
+        </Badge>
       )}
       {canUpdatePlugin && isFromGitHub && (
         <Tooltip>

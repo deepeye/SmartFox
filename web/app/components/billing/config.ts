@@ -2,6 +2,14 @@ import type { CloudPlan } from '@dify/contracts/api/console/features/types.gen'
 import type { PlanInfo } from '@/app/components/billing/type'
 
 export const contactSalesUrl = 'https://vikgc6bnu1s.typeform.com/dify-business'
+export const SELF_HOSTED_PLAN_URLS = {
+  community: 'https://github.com/langgenius/dify',
+  premium: 'https://aws.amazon.com/marketplace/pp/prodview-t22mebxzwjhu6',
+  enterprise: contactSalesUrl,
+} as const
+
+export type SelfHostedPlan = keyof typeof SELF_HOSTED_PLAN_URLS
+
 export const ALL_PLANS = {
   sandbox: {
     level: 1,
@@ -13,12 +21,13 @@ export const ALL_PLANS = {
     vectorSpace: '50MB',
     documentsRequestQuota: 10,
     documentProcessingPriority: 'standard',
-    triggerEvents: { count: 1000, perMonth: false },
+    triggerEvents: { count: 3000, perMonth: false },
     startNodes: 2,
     workflowExecution: 'standard',
     annotatedResponse: 10,
     logHistory: 30,
     apiRateLimit: 5000,
+    appRequestRateLimit: 50,
   },
   professional: {
     level: 2,
@@ -36,6 +45,7 @@ export const ALL_PLANS = {
     annotatedResponse: 2000,
     logHistory: 'unlimited',
     apiRateLimit: 'unlimited',
+    appRequestRateLimit: 300,
   },
   team: {
     level: 3,
@@ -43,7 +53,7 @@ export const ALL_PLANS = {
     messageRequest: { count: 10000, perMonth: true },
     teamMembers: 50,
     buildApps: 200,
-    documents: 5000,
+    documents: 1000,
     vectorSpace: '20GB',
     documentsRequestQuota: 1000,
     documentProcessingPriority: 'top-priority',
@@ -53,5 +63,6 @@ export const ALL_PLANS = {
     annotatedResponse: 5000,
     logHistory: 'unlimited',
     apiRateLimit: 'unlimited',
+    appRequestRateLimit: 600,
   },
 } satisfies Record<CloudPlan, PlanInfo>

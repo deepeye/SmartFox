@@ -13,7 +13,7 @@ const { language, trackEvent } = vi.hoisted(() => ({
   trackEvent: vi.fn(),
 }))
 vi.mock('@/context/i18n', () => ({ useGetLanguage: () => language.value }))
-vi.mock('@/app/components/base/amplitude', () => ({ trackEvent }))
+vi.mock('@/app/components/base/amplitude/utils', () => ({ trackEvent }))
 
 const render = (ui: ReactElement) => renderWithConsoleQuery(ui)
 

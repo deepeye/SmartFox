@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import type { PluginPageSelection, PluginPageTab } from './context'
 import type { FilterState } from './filter-management'
 import { parseAsStringEnum, useQueryState } from 'nuqs'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import { ContextSelectorProvider } from '@/context/selector-provider'
 import { PLUGIN_PAGE_TABS_MAP, usePluginPageTabs } from '../hooks'
 import { PluginPageContext } from './context'
 
@@ -23,7 +24,6 @@ export const PluginPageContextProvider = ({
   children,
   initialFilters,
 }: PluginPageContextProviderProps) => {
-  const containerRef = useRef<HTMLDivElement | null>(null)
   const [filters, setFilters] = useState<FilterState>(
     initialFilters ?? {
       categories: [],
@@ -37,9 +37,9 @@ export const PluginPageContextProvider = ({
   const [activeTab, setActiveTab] = useQueryState('tab', parseAsPluginPageTab)
 
   return (
-    <PluginPageContext.Provider
+    <ContextSelectorProvider
+      context={PluginPageContext}
       value={{
-        containerRef,
         selectedItem,
         setSelectedItem,
         filters,
@@ -50,6 +50,6 @@ export const PluginPageContextProvider = ({
       }}
     >
       {children}
-    </PluginPageContext.Provider>
+    </ContextSelectorProvider>
   )
 }

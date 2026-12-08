@@ -3,11 +3,14 @@ import type { ReactNode } from 'react'
 import type { PluginDetail } from '../types'
 import type { PluginPageContentInset } from './content-inset'
 import type { FilterState } from './filter-management'
+import type { UninstallPluginDialogPayload } from './uninstall-plugin-dialog'
+import { createAlertDialogHandle } from '@langgenius/dify-ui/alert-dialog'
 import { cn } from '@langgenius/dify-ui/cn'
-import { useDebounceFn } from 'ahooks'
-import { useMemo, useRef } from 'react'
+import { useTimeout } from '@langgenius/dify-ui/use-timeout'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSearchResultEmpty } from '@/app/components/base/search-input/search-state'
+import useRefreshPluginList from '@/app/components/plugins/install-plugin/hooks/use-refresh-plugin-list'
 import PluginDetailPanel from '@/app/components/plugins/plugin-detail-panel'
 import { STEP_BY_STEP_TOUR_TARGETS } from '@/app/components/step-by-step-tour/target-registry'
 import ProviderDetail from '@/app/components/tools/provider/detail'
@@ -19,6 +22,7 @@ import {
   useInvalidateInstalledPluginList,
   useRemoveFilteredInstalledPluginPageOnUnmount,
 } from '@/service/use-plugins'
+import { getAdjacentFocusTargets } from '@/utils/get-adjacent-focus-targets'
 import { usePluginsWithLatestVersion } from '../hooks'
 import { PluginCategoryEnum } from '../types'
 import { isEmbeddedMarketplaceCategory } from './category-marketplace'
@@ -29,6 +33,7 @@ import FilterManagement from './filter-management'
 import PluginListSkeleton from './plugin-list-skeleton'
 import PluginsPanelResults from './plugins-panel-results'
 import { EMPTY_BUILTIN_TOOLS, filterBuiltinTools } from './plugins-panel-utils'
+import { UninstallPluginDialog } from './uninstall-plugin-dialog'
 
 const INTEGRATION_PLUGIN_PAGE_SIZE = 30
 const INTEGRATION_PLUGIN_STALE_TIME = 5 * 60 * 1000
@@ -78,7 +83,7 @@ const PluginsPanel = ({
 }: PluginsPanelProps) => {
   const { t } = useTranslation(['plugin'])
   const locale = useGetLanguage()
-  const filters = usePluginPageContext((v) => v.filters) as FilterState
+  const filters = usePluginPageContext((v) => v.filters)
   const setFilters = usePluginPageContext((v) => v.setFilters)
   const isToolIntegrationPage = fixedCategory === PluginCategoryEnum.tool
   const isTriggerIntegrationPage = fixedCategory === PluginCategoryEnum.trigger
@@ -125,13 +130,17 @@ const PluginsPanel = ({
   const selectedItem = usePluginPageContext((v) => v.selectedItem)
   const setSelectedItem = usePluginPageContext((v) => v.setSelectedItem)
   const containerRef = useRef<HTMLDivElement>(null)
+  const toolbarRef = useRef<HTMLDivElement>(null)
+  const [uninstallDialog] = useState(() => createAlertDialogHandle<UninstallPluginDialogPayload>())
+  const { refreshPluginList } = useRefreshPluginList()
 
-  const { run: handleFilterChange } = useDebounceFn(
-    (filters: FilterState) => {
-      setFilters(filters)
-    },
-    { wait: 500 },
-  )
+  const filterTimeout = useTimeout()
+
+  const handleFilterChange = (nextFilters: FilterState) => {
+    filterTimeout.start(500, () => {
+      setFilters(nextFilters)
+    })
+  }
 
   const categoryList = useMemo(() => {
     if (!fixedCategory) return pluginListWithLatestVersion
@@ -188,6 +197,33 @@ const PluginsPanel = ({
   }, [currentBuiltinToolID, filteredBuiltinTools])
 
   const handleDetailHide = () => setSelectedItem(undefined)
+  const handleDeletePlugin = useCallback(
+    (plugin: PluginDetail, item: HTMLDivElement | null) => {
+      uninstallDialog.openWithPayload({
+        installationId: plugin.installation_id,
+        pluginName: plugin.declaration.name,
+        category: plugin.declaration.category,
+        adjacentFocusTargets: getAdjacentFocusTargets(item, (sibling) =>
+          sibling instanceof HTMLButtonElement
+            ? sibling
+            : sibling.querySelector<HTMLButtonElement>('button'),
+        ),
+        deleted: false,
+      })
+    },
+    [uninstallDialog],
+  )
+  const getUninstallFallbackFocus = useCallback(() => {
+    if (hasEmbeddedMarketplace) return containerRef.current ?? toolbarRef.current
+    return toolbarRef.current
+  }, [hasEmbeddedMarketplace])
+  const handleUninstalled = useCallback(
+    (category: PluginCategoryEnum) => {
+      void invalidateInstalledPluginList(fixedCategory)
+      refreshPluginList({ category })
+    },
+    [fixedCategory, invalidateInstalledPluginList, refreshPluginList],
+  )
   const contentPaddingClassName = pluginPageContentInsetClassNames[contentInset]
   const contentFrameClassName = cn(
     pluginPageContentFrameClassNames[contentInset],
@@ -212,7 +248,10 @@ const PluginsPanel = ({
 
   const toolbar = (
     <div
+      ref={toolbarRef}
+      tabIndex={-1}
       className={cn(
+        'outline-hidden focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-state-accent-solid focus-visible:outline-solid',
         layout
           ? 'flex w-full items-center bg-components-panel-bg'
           : [
@@ -264,6 +303,7 @@ const PluginsPanel = ({
               isFetching={isFetching}
               isLastPage={isLastPage}
               loadNextPage={loadNextPage}
+              onDeletePlugin={handleDeletePlugin}
               scrollAreaLabel={scrollAreaLabel}
               onSelectBuiltinTool={(id) => setSelectedItem({ type: 'builtinTool', id })}
               canDeletePlugin={canDeletePlugin}
@@ -316,6 +356,11 @@ const PluginsPanel = ({
           onRefreshData={invalidateInstalledPluginList}
         />
       )}
+      <UninstallPluginDialog
+        handle={uninstallDialog}
+        getFallbackFocus={getUninstallFallbackFocus}
+        onUninstalled={handleUninstalled}
+      />
     </>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import type { PluginDetail } from '../../../types'
-import { useBoolean } from 'ahooks'
+import { useCallback, useState } from 'react'
 import { PluginSource } from '../../../types'
 
 export type ModalStates = {
@@ -21,10 +21,13 @@ type UseDetailHeaderStateReturn = {
 export const useDetailHeaderState = (detail: PluginDetail): UseDetailHeaderStateReturn => {
   const isFromGitHub = detail.source === PluginSource.github
 
-  const [isShowPluginInfo, { setTrue: showPluginInfo, setFalse: hidePluginInfo }] =
-    useBoolean(false)
-  const [isShowDeleteConfirm, { setTrue: showDeleteConfirm, setFalse: hideDeleteConfirm }] =
-    useBoolean(false)
+  const [isShowPluginInfo, setIsShowPluginInfo] = useState(false)
+  const showPluginInfo = useCallback(() => setIsShowPluginInfo(true), [])
+  const hidePluginInfo = useCallback(() => setIsShowPluginInfo(false), [])
+
+  const [isShowDeleteConfirm, setIsShowDeleteConfirm] = useState(false)
+  const showDeleteConfirm = useCallback(() => setIsShowDeleteConfirm(true), [])
+  const hideDeleteConfirm = useCallback(() => setIsShowDeleteConfirm(false), [])
 
   return {
     modalStates: {

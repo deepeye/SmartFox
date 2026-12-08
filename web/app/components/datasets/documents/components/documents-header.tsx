@@ -1,5 +1,4 @@
 'use client'
-import type { FC } from 'react'
 import type {
   BuiltInMetadataItem,
   MetadataItemWithValueLength,
@@ -59,7 +58,7 @@ type DocumentsHeaderProps = {
   onAddDocument: () => void
 }
 
-const DocumentsHeader: FC<DocumentsHeaderProps> = ({
+const DocumentsHeader = ({
   datasetId,
   dataSourceType,
   embeddingAvailable,
@@ -84,7 +83,7 @@ const DocumentsHeader: FC<DocumentsHeaderProps> = ({
   onDeleteMetaData,
   onBuiltInEnabledChange,
   onAddDocument,
-}) => {
+}: DocumentsHeaderProps) => {
   const { t } = useTranslation(['dataset', 'datasetDocuments'])
   const statusFilterId = useId()
   const statusFilterLabelId = useId()
@@ -143,11 +142,9 @@ const DocumentsHeader: FC<DocumentsHeaderProps> = ({
           <DocLink
             className="flex items-center text-text-accent"
             target="_blank"
-            rel="noopener noreferrer"
             href={docLink('/use-dify/knowledge/integrate-knowledge-within-application')}
           >
-            <span>{t(($) => $['list.learnMore'], { ns: 'datasetDocuments' })}</span>
-            <span className="i-ri-external-link-line size-3" />
+            {t(($) => $['list.learnMore'], { ns: 'datasetDocuments' })}
           </DocLink>
         </div>
       </div>
@@ -203,21 +200,20 @@ const DocumentsHeader: FC<DocumentsHeaderProps> = ({
               {t(($) => $['metadata.metadata'], { ns: 'dataset' })}
             </Button>
           )}
-          {isShowEditMetadataModal && (
-            <DatasetMetadataDrawer
-              userMetadata={datasetMetaData ?? []}
-              onClose={hideEditMetadataModal}
-              onAdd={onAddMetaData}
-              onRename={onRenameMetaData}
-              onRemove={onDeleteMetaData}
-              builtInMetadata={builtInMetaData ?? []}
-              isBuiltInEnabled={builtInEnabled}
-              onIsBuiltInEnabledChange={onBuiltInEnabledChange}
-            />
-          )}
+          <DatasetMetadataDrawer
+            open={isShowEditMetadataModal}
+            userMetadata={datasetMetaData ?? []}
+            onClose={hideEditMetadataModal}
+            onAdd={onAddMetaData}
+            onRename={onRenameMetaData}
+            onRemove={onDeleteMetaData}
+            builtInMetadata={builtInMetaData ?? []}
+            isBuiltInEnabled={builtInEnabled}
+            onIsBuiltInEnabledChange={onBuiltInEnabledChange}
+          />
           {embeddingAvailable && canAddDocument && (
             <Button variant="primary" onClick={onAddDocument} className="shrink-0">
-              <span className="i-heroicons-plus-solid size-4 stroke-current" />
+              <span aria-hidden="true" className="i-ri-add-line size-4" />
               {addButtonText}
             </Button>
           )}

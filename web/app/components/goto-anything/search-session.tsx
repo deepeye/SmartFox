@@ -32,6 +32,7 @@ import { isCurrentWorkspaceDatasetOperatorAtom } from '@/context/workspace-state
 import { isAgentV2Enabled } from '@/features/agent-v2/feature-flag'
 import { usePathname, useRouter } from '@/next/navigation'
 import { consoleQuery } from '@/service/console'
+import { isImeComposing } from '@/utils/ime'
 import { createActions, getActionSearchTerm, matchAction } from './actions'
 import { agentSearchQueryOptions } from './actions/agent'
 import { appSearchQueryOptions } from './actions/app'
@@ -378,8 +379,7 @@ export function SearchSession({ surface, inputRef, onClose }: SearchSessionProps
   }
 
   function handleKeyDownCapture(event: KeyboardEvent<HTMLElement>) {
-    // oxlint-disable-next-line typescript/no-deprecated -- Safari reports IME composition through keyCode 229.
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeComposing(event)) return
     if (event.target !== inputRef.current) return
 
     if (event.key === 'Escape' && surface === 'drawer' && term) {
@@ -546,7 +546,7 @@ export function SearchSession({ surface, inputRef, onClose }: SearchSessionProps
               size="medium"
               className={cn(
                 // oxlint-disable-next-line shadcn/no-restyle -- The palette's search field is its header and keeps the ring off while the active descendant shows navigation.
-                'has-[input:focus]:ring-0',
+                'has-[input:focus]:outline-none',
                 surface === 'dialog'
                   ? 'h-auto gap-3 rounded-none border-0 bg-transparent px-4 py-3 hover:bg-transparent has-[input:focus]:bg-transparent'
                   : 'h-10 gap-2 rounded-[10px] px-3',

@@ -1,12 +1,12 @@
-import type { FC, SubmitEventHandler } from 'react'
+import type { SubmitEventHandler } from 'react'
 import type { CreateExternalAPIReq, FormSchema } from '../declarations'
 import { cn } from '@langgenius/dify-ui/cn'
 import { Field, FieldError } from '@langgenius/dify-ui/field'
 import { Form } from '@langgenius/dify-ui/form'
 import { Input } from '@langgenius/dify-ui/input'
-import { RiBookOpenLine } from '@remixicon/react'
-import * as React from 'react'
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SecretInput } from '@/app/components/base/secret-input'
 import { useDocLink } from '@/context/i18n'
 import { DocLink } from '@/features/branding/doc-link'
 
@@ -23,7 +23,7 @@ type ExternalAPIFormProps = {
   errors?: Partial<Record<'api_key' | 'endpoint' | 'name', string>>
 }
 
-const ExternalAPIForm: FC<ExternalAPIFormProps> = React.memo(
+const ExternalAPIForm = memo(
   ({
     id,
     onSubmit,
@@ -35,7 +35,7 @@ const ExternalAPIForm: FC<ExternalAPIFormProps> = React.memo(
     formSchemas,
     inputClassName,
     errors,
-  }) => {
+  }: ExternalAPIFormProps) => {
     const { t, i18n } = useTranslation(['common', 'dataset'])
     const docLink = useDocLink()
 
@@ -60,6 +60,15 @@ const ExternalAPIForm: FC<ExternalAPIFormProps> = React.memo(
           ? value[variable]
           : value.settings[variable as keyof typeof value.settings] || ''
 
+      const inputProps = {
+        id: variable,
+        placeholder: t(($) => $['placeholder.input'], { ns: 'common' }),
+        value: fieldValue,
+        onValueChange: (value: string) => handleFormChange(variable, value),
+        required,
+        className: cn(inputClassName),
+      }
+
       return (
         <Field key={variable} name={variable} className={cn(itemClassName, 'self-stretch')}>
           <div className="flex w-full items-center justify-between">
@@ -74,26 +83,22 @@ const ExternalAPIForm: FC<ExternalAPIFormProps> = React.memo(
               <DocLink
                 href={docLink('/use-dify/knowledge/external-knowledge-api') || '/'}
                 target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center body-xs-regular text-text-accent"
+                className="body-xs-regular text-text-accent"
               >
-                <RiBookOpenLine className="me-1 size-3 text-text-accent" />
                 {t(($) => $.externalAPIPanelDocumentation, { ns: 'dataset' })}
               </DocLink>
             )}
           </div>
-          <Input
-            type={type === 'secret' ? 'password' : 'text'}
-            autoComplete="off"
-            inputMode={variable === 'endpoint' ? 'url' : undefined}
-            placeholder={t(($) => $['placeholder.input'], { ns: 'common' })}
-            spellCheck={variable === 'endpoint' || type === 'secret' ? false : undefined}
-            id={variable}
-            value={fieldValue}
-            onChange={(val) => handleFormChange(variable, val.target.value)}
-            required={required}
-            className={cn(inputClassName)}
-          />
+          {type === 'secret' ? (
+            <SecretInput {...inputProps} />
+          ) : (
+            <Input
+              {...inputProps}
+              autoComplete="off"
+              inputMode={variable === 'endpoint' ? 'url' : undefined}
+              spellCheck={variable === 'endpoint' ? false : undefined}
+            />
+          )}
           <FieldError />
         </Field>
       )

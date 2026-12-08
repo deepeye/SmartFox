@@ -20,10 +20,7 @@ type ExternalKnowledgeBaseCreateProps = {
   loading: boolean
 }
 
-const ExternalKnowledgeBaseCreate: React.FC<ExternalKnowledgeBaseCreateProps> = ({
-  onConnect,
-  loading,
-}) => {
+const ExternalKnowledgeBaseCreate = ({ onConnect, loading }: ExternalKnowledgeBaseCreateProps) => {
   const { t } = useTranslation(['common', 'dataset'])
   const docLink = useDocLink()
   const router = useRouter()
@@ -74,7 +71,6 @@ const ExternalKnowledgeBaseCreate: React.FC<ExternalKnowledgeBaseCreateProps> = 
                   className="self-stretch system-sm-regular text-text-accent"
                   href={docLink('/use-dify/knowledge/connect-external-knowledge-base')}
                   target="_blank"
-                  rel="noopener noreferrer"
                 >
                   {t(($) => $['connectHelper.helper4'], { ns: 'dataset' })}
                 </DocLink>

@@ -23,11 +23,10 @@ const api = vi.hoisted(() => ({
   uninstall: vi.fn<typeof consoleClient.workspaces.current.plugin.uninstall.post>(),
   readme: vi.fn<typeof consoleClient.workspaces.current.plugin.readme.get>(),
 }))
-vi.mock('@/app/components/base/amplitude', () => ({ trackEvent: vi.fn() }))
+vi.mock('@/app/components/base/amplitude/utils', () => ({ trackEvent: vi.fn() }))
 vi.mock('@/service/console', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/service/console')>()
-  const { withConsoleResponses, withConsoleClientResponses } =
-    await import('@/test/console/service-responses')
+  const { withConsoleResponses } = await import('@/test/console/service-responses')
   return {
     ...actual,
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
@@ -37,8 +36,6 @@ vi.mock('@/service/console', async (importOriginal) => {
       'workspaces.current.plugin.byCategory.list.get': api.installed,
       'workspaces.current.plugin.list.latestVersions.post': async () => ({ versions: {} }),
       'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
-    }),
-    consoleClient: withConsoleClientResponses(actual.consoleClient, {
       'workspaces.current.plugin.permission.fetch.get': async () => ({
         install_permission: 'everyone',
         debug_permission: 'everyone',
@@ -119,15 +116,30 @@ function setup(
   return { queryClient, user: userEvent.setup() }
 }
 
-it('shows the empty-state guidance', async () => {
+async function renderEmptyDataSourcePage(enableMarketplace: boolean) {
   api.sources.mockResolvedValue({ result: [] })
-  const { user } = setup({}, { stickyToolbar: true })
+  const { user } = setup(
+    { systemFeatures: { enable_marketplace: enableMarketplace } },
+    { stickyToolbar: true },
+  )
   expect(await screen.findByText('common.dataSourcePage.installFirst')).toBeInTheDocument()
   expect(screen.getByRole('searchbox')).toBeInTheDocument()
+  return user
+}
+
+async function expectAutoUpdateDialogOpens(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: /plugin.autoUpdate.autoUpdate/ }))
   expect(
     await screen.findByRole('dialog', { name: 'plugin.autoUpdate.autoUpdateSettings' }),
   ).toBeInTheDocument()
+}
+
+it('shows empty-state guidance without marketplace recommendations when disabled', async () => {
+  const user = await renderEmptyDataSourcePage(false)
+  expect(
+    screen.queryByRole('button', { name: 'modelProvider.modelProvider.installDataSource' }),
+  ).not.toBeInTheDocument()
+  await expectAutoUpdateDialogOpens(user)
 })
 
 it('replaces the initial loading state with actual datasource cards', async () => {

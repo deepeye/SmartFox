@@ -50,6 +50,7 @@ export function PublisherContent({
   disabled = false,
   draftUpdatedAt,
   hasTriggerNode = false,
+  hasEndUserAuthTools = false,
   inputs,
   missingStartNode = false,
   multipleModelConfigs = [],
@@ -134,6 +135,7 @@ export function PublisherContent({
     appPublished: publish.published,
     hasPublishedVersion: publish.hasPublishedVersion,
     hasTriggerNode,
+    hasEndUserAuthTools,
     inputs,
     onClosePublisher: closePublisher,
     onPublish: publish.publishWorkflowTool,
@@ -231,7 +233,7 @@ export function PublisherContent({
                   setKindChangeTarget(targetKind)
                 }
               : undefined,
-            onPublishEvaluation: publish.handlePublishEvaluation,
+            onPublishEvaluation: onPublishEvaluation ? publish.handlePublishEvaluation : undefined,
             isPublishing: publish.isPublishing,
             published: publish.published,
             publishedAt: publish.currentPublishedAt,
@@ -242,6 +244,7 @@ export function PublisherContent({
             workflowToolAvailable: workflowTool.availableForUser,
             workflowToolIsLoading: workflowTool.configuration.isLoading,
             workflowToolMessage: workflowTool.message,
+            workflowToolTooltipMessage: workflowTool.tooltipMessage,
             workflowToolOutdated: workflowTool.configuration.outdated,
             workflowKindChangePending,
             onConfigureWorkflowTool: workflowTool.openDrawer,
@@ -296,8 +299,9 @@ export function PublisherContent({
           onPublish={versionInfo.updateVersionInfo}
         />
       )}
-      {workflowTool.drawerOpen && workflowTool.canManageTools && (
+      {workflowTool.canManageTools && (
         <WorkflowToolDrawer
+          open={workflowTool.drawerOpen}
           isAdd={!workflowTool.published}
           payload={workflowTool.configuration.payload}
           onHide={workflowTool.closeDrawer}

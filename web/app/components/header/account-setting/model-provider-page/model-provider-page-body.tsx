@@ -1,5 +1,4 @@
 import type { ModelProviderSummaryResponse } from '@dify/contracts/api/console/workspaces/types.gen'
-import type { FC } from 'react'
 import type { ModelProviderPluginSummary } from './index'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Suspense } from 'react'
@@ -136,7 +135,7 @@ function ProviderCardList({
   )
 }
 
-const ModelProviderPageBody: FC<ModelProviderPageBodyProps> = ({
+const ModelProviderPageBody = ({
   providers,
   filteredConfiguredProviders,
   filteredNotConfiguredProviders,
@@ -145,7 +144,7 @@ const ModelProviderPageBody: FC<ModelProviderPageBodyProps> = ({
   showConfiguredProviders,
   showNotConfiguredProviders,
   pluginSummaryMap,
-}) => {
+}: ModelProviderPageBodyProps) => {
   const { t } = useTranslation(['modelProvider'])
   const { data: deploymentEdition } = useSuspenseQuery({
     ...systemFeaturesQueryOptions(),

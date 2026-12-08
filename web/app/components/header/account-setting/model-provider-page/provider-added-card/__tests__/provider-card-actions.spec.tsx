@@ -32,6 +32,10 @@ vi.mock('@/service/console', async (importOriginal) => {
       'workspaces.current.plugin.uninstall.post': api.uninstall,
       'workspaces.current.models.modelTypes.byModelType.get': async () => ({ data: [] }),
       'workspaces.current.modelProviders.summary.get': async () => ({ data: [], plugins: {} }),
+      'workspaces.current.plugin.permission.fetch.get': async () => ({
+        install_permission: 'everyone',
+        debug_permission: 'everyone',
+      }),
     }),
     consoleClient: withConsoleClientResponses(actual.consoleClient, {
       'workspaces.current.plugin.uninstall.post': api.uninstall,

@@ -1,4 +1,3 @@
-import type { FC } from 'react'
 import type { ExternalDataTool } from '@/models/common'
 import { Button } from '@langgenius/dify-ui/button'
 import { DialogBody, DialogClose, DialogFooter } from '@langgenius/dify-ui/dialog'
@@ -26,7 +25,7 @@ import {
 import { ApiBasedExtensionSelector } from '@/app/components/header/account-setting/api-based-extension-page/selector'
 import { useDocLink } from '@/context/i18n'
 import { DocLink } from '@/features/branding/doc-link'
-import { codeBasedExtensionsQueryOptions } from '@/features/code-based-extension/query'
+import { codeBasedExtensionsQueryOptions } from '@/service/console/code-based-extension-query'
 import {
   buildProviders,
   formatExternalDataTool,
@@ -39,11 +38,11 @@ type ExternalDataToolModalProps = {
   onSave: (externalDataTool: ReturnType<typeof formatExternalDataTool>) => void
   isVariableUsed: (name: string) => boolean
 }
-const ExternalDataToolModal: FC<ExternalDataToolModalProps> = ({
+const ExternalDataToolModal = ({
   data = {},
   onSave,
   isVariableUsed,
-}) => {
+}: ExternalDataToolModalProps) => {
   const { t } = useTranslation(['appDebug', 'common', 'app'])
   const docLink = useDocLink()
   const locale = useLocale()
@@ -187,11 +186,11 @@ const ExternalDataToolModal: FC<ExternalDataToolModalProps> = ({
             >
               <IconPickerTrigger
                 aria-label={t(($) => $['iconPicker.title'], { ns: 'app' })}
-                className="shrink-0 cursor-pointer rounded-lg"
+                className="shrink-0 rounded-lg"
               >
                 <IconPickerIcon
-                  size="large"
-                  className="h-9! w-9! rounded-lg border-[0.5px] border-components-panel-border"
+                  size="medium"
+                  className="rounded-lg border-[0.5px] border-components-panel-border"
                 />
               </IconPickerTrigger>
               <IconPickerContent enableImageUpload={false} />

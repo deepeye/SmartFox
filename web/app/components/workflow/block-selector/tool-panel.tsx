@@ -6,7 +6,7 @@ import { useEffect, useMemo } from 'react'
 import { selectToolsWithProvider } from '@/app/components/tools/utils/query-select'
 import { consoleQuery } from '@/service/console'
 import { basePath } from '@/utils/var'
-import { useWorkflowStore } from '../store'
+import { useWorkflowStore } from '../store/workflow'
 
 const ToolBrowser = dynamic(() => import('./tool-browser'), {
   loading: () => <div className="h-24 animate-pulse rounded-lg bg-background-section" />,

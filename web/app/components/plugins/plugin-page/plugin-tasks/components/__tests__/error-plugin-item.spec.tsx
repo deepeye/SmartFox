@@ -20,10 +20,10 @@ vi.mock('@/service/console', async (importOriginal) => {
         install_permission: PermissionType.everyone,
         debug_permission: PermissionType.everyone,
       }),
-      'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
     }),
     consoleQuery: withConsoleResponses(actual.consoleQuery, {
       'workspaces.current.plugin.list.installations.ids.post': async () => ({ plugins: [] }),
+      'workspaces.current.plugin.tasks.get': async () => ({ tasks: [] }),
     }),
   }
 })
@@ -47,7 +47,7 @@ const createPlugin = (overrides: Partial<PluginStatus> = {}): PluginStatus => ({
   status: TaskStatus.failed,
   message: '',
   icon: 'icon.png',
-  labels: { en_US: 'Test Plugin' } as PluginStatus['labels'],
+  labels: { en_US: 'Test Plugin' },
   taskId: 'task-1',
   ...overrides,
 })
@@ -79,8 +79,6 @@ describe('ErrorPluginItem', () => {
       'github',
       'plugin.task.installFromGithub',
     ],
-    [PluginSource.local, 'my-github-plugin', 'unknown', null],
-    [PluginSource.debugging, 'remote-plugin', 'unknown', null],
   ] as const)(
     'derives the error and retry action from %s, not the id %s',
     (source, plugin_id, message, action) => {
@@ -92,6 +90,21 @@ describe('ErrorPluginItem', () => {
         expect(
           screen.queryByRole('button', { name: /plugin.task.installFrom/ }),
         ).not.toBeInTheDocument()
+    },
+  )
+
+  it.each([
+    [PluginSource.local, 'my-github-plugin'],
+    [PluginSource.debugging, 'remote-plugin'],
+  ] as const)(
+    'shows the unknown error without a retry action for %s, not the id %s',
+    (source, plugin_id) => {
+      renderError({ source, plugin_id })
+      expect(screen.getByText('Test Plugin')).toBeInTheDocument()
+      expect(screen.getByText('plugin.task.errorMsg.unknown')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /plugin.task.installFrom/ }),
+      ).not.toBeInTheDocument()
     },
   )
 

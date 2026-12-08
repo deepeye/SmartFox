@@ -26,7 +26,6 @@ export function Empty() {
           className="flex items-center gap-1 system-xs-regular text-text-accent"
           href={docLink('/use-dify/workspace/api-extension/api-extension')}
           target="_blank"
-          rel="noopener noreferrer"
         >
           {t(($) => $['apiBasedExtension.link'], { ns: 'common' })}
           <span aria-hidden className="i-ri-external-link-line size-3" />

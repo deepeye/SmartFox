@@ -1,14 +1,15 @@
+import type { TriggerProviderApiEntity } from '@dify/contracts/api/console/workspaces/types.gen'
 import type { ReactElement } from 'react'
-import type { TriggerWithProvider } from '../types'
-import { QueryObserver } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { onTestFinished } from 'vite-plus/test'
 import { useLocale } from '#i18n'
-import { CollectionType } from '@/app/components/tools/types'
 import { useGetLanguage } from '@/context/i18n'
-import { useAllTriggerPlugins, useInvalidateAllTriggerPlugins } from '@/service/use-triggers'
-import { createConsoleQueryClient } from '@/test/console/query-data'
+import { createConsoleQueryWrapper } from '@/test/console/query-data'
+import {
+  createTriggerEventResponseFixture,
+  createTriggerProviderResponseFixture,
+  seedTriggerPlugins,
+} from '@/test/console/trigger-plugins'
 import { createNode } from '../../__tests__/fixtures'
 import { renderWorkflowComponent } from '../../__tests__/workflow-test-env'
 import { BlockEnum } from '../../types'
@@ -24,69 +25,39 @@ vi.mock('#i18n', async (importOriginal) => ({
   useLocale: vi.fn(),
 }))
 
-vi.mock('@/service/use-triggers', () => ({
-  useAllTriggerPlugins: vi.fn(),
-  useInvalidateAllTriggerPlugins: vi.fn(),
-}))
-
 const mockUseGetLanguage = vi.mocked(useGetLanguage)
 const mockUseLocale = vi.mocked(useLocale)
-const mockUseAllTriggerPlugins = vi.mocked(useAllTriggerPlugins)
-const mockUseInvalidateAllTriggerPlugins = vi.mocked(useInvalidateAllTriggerPlugins)
 
-type UseAllTriggerPluginsReturn = ReturnType<typeof useAllTriggerPlugins>
+const createTriggerProvider = (overrides: Partial<TriggerProviderApiEntity> = {}) =>
+  createTriggerProviderResponseFixture({
+    name: 'provider-one',
+    author: 'Provider Author',
+    description: { en_US: 'desc', zh_Hans: '描述' },
+    icon: 'icon',
+    icon_dark: 'icon-dark',
+    label: { en_US: 'Provider One', zh_Hans: '提供商一' },
+    plugin_id: 'plugin-1',
+    plugin_unique_identifier: 'plugin-1@1.0.0',
+    events: [
+      createTriggerEventResponseFixture({
+        name: 'created',
+        identity: {
+          author: 'Provider Author',
+          name: 'created',
+          label: { en_US: 'Created', zh_Hans: '创建' },
+        },
+        description: { en_US: 'Created event', zh_Hans: '创建事件' },
+      }),
+    ],
+    ...overrides,
+  })
 
-const createTriggerProvider = (
-  overrides: Partial<TriggerWithProvider> = {},
-): TriggerWithProvider => ({
-  id: 'provider-1',
-  name: 'provider-one',
-  author: 'Provider Author',
-  description: { en_US: 'desc', zh_Hans: '描述' },
-  icon: 'icon',
-  icon_dark: 'icon-dark',
-  label: { en_US: 'Provider One', zh_Hans: '提供商一' },
-  type: CollectionType.trigger,
-  team_credentials: {},
-  is_team_authorization: false,
-  allow_delete: false,
-  labels: [],
-  plugin_id: 'plugin-1',
-  plugin_unique_identifier: 'plugin-1@1.0.0',
-  meta: { version: '1.0.0' },
-  credentials_schema: [],
-  subscription_constructor: null,
-  subscription_schema: [],
-  supported_creation_methods: [],
-  events: [
-    {
-      name: 'created',
-      author: 'Provider Author',
-      label: { en_US: 'Created', zh_Hans: '创建' },
-      description: { en_US: 'Created event', zh_Hans: '创建事件' },
-      parameters: [],
-      labels: [],
-      output_schema: {},
-    },
-  ],
-  ...overrides,
-})
-
+let triggerProviders: ReturnType<typeof createTriggerProviderResponseFixture>[] = []
 let workflowNodes: ReturnType<typeof createNode>[] = []
 const render = (ui: ReactElement) => {
-  const queryClient = createConsoleQueryClient()
+  const { queryClient } = createConsoleQueryWrapper()
+  seedTriggerPlugins(queryClient, triggerProviders)
   return renderWorkflowComponent(ui, { queryClient, initialStoreState: { nodes: workflowNodes } })
-}
-
-const createTriggerPluginsQueryResult = (
-  data: TriggerWithProvider[],
-): UseAllTriggerPluginsReturn => {
-  const queryClient = createConsoleQueryClient()
-  onTestFinished(() => queryClient.clear())
-  return new QueryObserver<TriggerWithProvider[]>(queryClient, {
-    queryKey: ['trigger-plugins'],
-    initialData: data,
-  }).getCurrentResult()
 }
 
 describe('AllStartBlocks', () => {
@@ -94,10 +65,7 @@ describe('AllStartBlocks', () => {
     vi.clearAllMocks()
     mockUseGetLanguage.mockReturnValue('en_US')
     mockUseLocale.mockReturnValue('en-US')
-    mockUseAllTriggerPlugins.mockReturnValue(
-      createTriggerPluginsQueryResult([createTriggerProvider()]),
-    )
-    mockUseInvalidateAllTriggerPlugins.mockReturnValue(vi.fn())
+    triggerProviders = [createTriggerProvider()]
     workflowNodes = []
   })
 
@@ -224,7 +192,7 @@ describe('AllStartBlocks', () => {
   // Empty filter states should surface the no-results fallback.
   describe('Filtered Empty State', () => {
     it('should show the no-results state when trigger search has no matches', () => {
-      mockUseAllTriggerPlugins.mockReturnValue(createTriggerPluginsQueryResult([]))
+      triggerProviders = []
 
       render(
         <AllStartBlocks

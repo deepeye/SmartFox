@@ -11,6 +11,7 @@ import {
   getStepByStepTourTargetSelector,
   STEP_BY_STEP_TOUR_TARGETS,
 } from '@/app/components/step-by-step-tour/target-registry'
+import { ContextSelectorProvider } from '@/context/selector-provider'
 import { renderWithConsoleQuery } from '@/test/console/query-data'
 import { createDeferred } from '@/test/deferred'
 import { createPluginEntity } from '@/test/fixtures/plugin'
@@ -120,9 +121,9 @@ function Harness({
   const [filters, setFilters] = useState(initial)
   const [selectedItem, setSelectedItem] = useState(selection)
   return (
-    <PluginPageContext.Provider
+    <ContextSelectorProvider
+      context={PluginPageContext}
       value={{
-        containerRef: { current: null },
         filters,
         setFilters,
         selectedItem,
@@ -133,7 +134,7 @@ function Harness({
       }}
     >
       {children}
-    </PluginPageContext.Provider>
+    </ContextSelectorProvider>
   )
 }
 const renderPanel = async (

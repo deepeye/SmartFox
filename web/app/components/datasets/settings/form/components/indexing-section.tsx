@@ -19,8 +19,7 @@ import { ModelSelector } from '@/app/components/header/account-setting/model-pro
 import { useDocLink } from '@/context/i18n'
 import { DocLink } from '@/features/branding/doc-link'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
-import { ChunkingMode } from '@/models/datasets'
-import { IndexingType } from '../../../create/step-two'
+import { ChunkingMode, IndexingType } from '@/models/datasets'
 import { toChunkingMode } from '../../../dataset-fields'
 import ChunkStructure from '../../chunk-structure'
 import IndexMethod from '../../index-method'
@@ -107,7 +106,6 @@ const IndexingSection = ({
               <div className="body-xs-regular text-text-tertiary">
                 <DocLink
                   target="_blank"
-                  rel="noopener noreferrer"
                   href={docLink('/use-dify/knowledge/create-knowledge/chunking-and-cleaning-text')}
                   className="text-text-accent"
                 >
@@ -137,7 +135,7 @@ const IndexingSection = ({
           </div>
           <div className="min-w-0 grow">
             <IndexMethod
-              value={indexMethod!}
+              value={indexMethod}
               disabled={!currentDataset?.embedding_available || readonly}
               onChange={setIndexMethod}
               currentValue={currentDataset.indexing_technique ?? undefined}
@@ -208,7 +206,6 @@ const IndexingSection = ({
                 <div className="body-xs-regular text-text-tertiary">
                   <DocLink
                     target="_blank"
-                    rel="noopener noreferrer"
                     href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
                     className="text-text-accent"
                   >

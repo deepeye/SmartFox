@@ -99,7 +99,6 @@ const IntegrationSectionRenderer = ({
       return (
         <>
           <ModelProviderPage
-            hideSystemModelSelectorProviderSettingsFooter
             layout={renderScrollableLayout}
             searchText={providerSearchText}
             stickyToolbar

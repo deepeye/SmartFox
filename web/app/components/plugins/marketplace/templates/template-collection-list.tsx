@@ -6,6 +6,7 @@ import type {
 } from '@dify/contracts/marketplace'
 import { cn } from '@langgenius/dify-ui/cn'
 import { useId } from 'react'
+import { TextLink } from '@/app/components/base/text-link'
 import Link from '@/next/link'
 import Carousel from '../list/carousel'
 import { GRID_CLASS, PARTNER_COLLECTION_NAMES } from '../list/collection-constants'
@@ -89,13 +90,13 @@ export default function TemplateCollectionList({
             </div>
           </div>
           {collection.searchable && (
-            <Link
-              href={getViewMoreHref(collection)}
-              className="flex shrink-0 items-center system-xs-medium text-text-accent hover:underline"
+            <TextLink
+              className="flex shrink-0 items-center system-xs-medium"
+              render={<Link href={getViewMoreHref(collection)} />}
             >
               {viewMoreText}
               <span aria-hidden className="i-ri-arrow-right-s-line size-4" />
-            </Link>
+            </TextLink>
           )}
         </div>
         {collection.searchable ? (

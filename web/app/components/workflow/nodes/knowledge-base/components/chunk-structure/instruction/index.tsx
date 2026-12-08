@@ -1,5 +1,5 @@
 import { cn } from '@langgenius/dify-ui/cn'
-import * as React from 'react'
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDocLink } from '@/context/i18n'
 import { DocLink } from '@/features/branding/doc-link'
@@ -41,8 +41,6 @@ const Instruction = ({ className }: InstructionProps) => {
           <DocLink
             href={docLink('/use-dify/knowledge/create-knowledge/chunking-and-cleaning-text')}
             target="_blank"
-            rel="noopener noreferrer"
-            className="text-text-accent"
           >
             {t(($) => $['nodes.knowledgeBase.chunkStructureTip.learnMore'], { ns: 'workflow' })}
           </DocLink>
@@ -52,4 +50,4 @@ const Instruction = ({ className }: InstructionProps) => {
   )
 }
 
-export default React.memo(Instruction)
+export default memo(Instruction)

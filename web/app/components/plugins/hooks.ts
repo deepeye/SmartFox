@@ -93,7 +93,7 @@ export const useCategories = (isSingle?: boolean) => {
 
 export const PLUGIN_PAGE_TABS_MAP = {
   plugins: 'plugins',
-}
+} as const
 
 export const usePluginPageTabs = () => {
   const { t } = useTranslation(['navigation'])
