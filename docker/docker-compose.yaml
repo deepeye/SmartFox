@@ -507,7 +507,7 @@ services:
 
   # Frontend web application.
   web:
-    image: smartfox-web:1.19.0
+    image: smartfox-web:1.20.0
     restart: always
     env_file:
       - path: ./envs/core-services/web.env
